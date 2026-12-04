@@ -59,6 +59,8 @@ export interface Ticket {
   policyNotice?: string
   venueLocation?: string
   ticketTypeOverride?: string
+  ticketFormat?: 'reserved' | 'general_admission'
+  badgeText?: string
   purchaseDate?: string
   ticketPrice?: number
   serviceFee?: number

@@ -88,6 +88,7 @@ function BarcodeFrameIcon() {
 
 function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][number] }) {
   const { t } = useTranslation()
+  const isGeneralAdmission = ticket.ticketFormat === 'general_admission'
   const transferStatus = seat.transferStatus.startsWith('Transfer Pending: ')
     ? t('transferPending', { name: seat.transferStatus.slice('Transfer Pending: '.length) })
     : seat.transferStatus.startsWith('Transfer Accepted: ')
@@ -97,20 +98,32 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
     <li className="ticket-info-card mx-4 mb-3 overflow-hidden rounded-none">
       <div className="ticket-info-type bg-[#262629] px-4 py-3.5 text-[15px] font-extrabold leading-5 text-white">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
       <div role="separator" aria-orientation="horizontal" className="ticket-info-divider h-px w-full" />
-      <div className="ticket-info-seats grid grid-cols-3 bg-[#1A1A1D] px-4 py-3.5">
-        <div className="min-w-0 text-left">
-          <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
-          <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
+      {isGeneralAdmission ? (
+        <div className="ticket-info-seats grid grid-cols-2 items-center gap-3 bg-[#1A1A1D] px-4 py-3.5">
+          <div className="min-w-0 text-left">
+            <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
+            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
+          </div>
+          <p className="ticket-info-value min-w-0 truncate text-right text-[16px] font-black uppercase leading-5 text-white">
+            {ticket.badgeText || 'GENERAL ADMISSION'}
+          </p>
         </div>
-        <div className="min-w-0 text-center">
-          <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('row')}</p>
-          <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.row}</p>
+      ) : (
+        <div className="ticket-info-seats grid grid-cols-3 bg-[#1A1A1D] px-4 py-3.5">
+          <div className="min-w-0 text-left">
+            <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
+            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
+          </div>
+          <div className="min-w-0 text-center">
+            <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('row')}</p>
+            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.row}</p>
+          </div>
+          <div className="min-w-0 text-right">
+            <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('seat')}</p>
+            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.seat}</p>
+          </div>
         </div>
-        <div className="min-w-0 text-right">
-          <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('seat')}</p>
-          <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.seat}</p>
-        </div>
-      </div>
+      )}
       {seat.transferStatus && (
         <div className="flex items-center gap-5 bg-white px-6 py-5 text-black">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#6b6b6b]">
