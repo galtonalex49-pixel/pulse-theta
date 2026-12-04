@@ -424,34 +424,58 @@ html.light .event-detail-screen {
   color: #17171a;
 }
 
-html.light .event-detail-screen .event-summary {
-  background-color: #ffffff;
-  color: #17171a;
+html.light .event-detail-screen .ticket-event-panel,
+html.light .event-detail-screen .ticket-event-panel [class~='text-white'],
+html.light .event-detail-screen .ticket-date-tab,
+html.light .event-detail-screen .ticket-event-count {
+  color: #ffffff;
 }
 
-html.light .event-detail-screen .event-summary .text-white,
-html.light .event-detail-screen .event-summary span {
-  color: #17171a;
+html.light .event-detail-screen .ticket-sticky-header,
+html.light .event-detail-screen .ticket-sticky-header button {
+  color: #ffffff;
 }
 
-html.light .event-detail-screen .event-summary button,
-html.light .event-detail-screen .event-summary button * {
+html.light .event-detail-screen .ticket-help-button {
+  background-color: rgb(92 92 92 / 80%);
+  color: #ffffff;
+}
+
+html.light .event-detail-screen .event-ticket-cta,
+html.light .event-detail-screen .event-ticket-cta * {
   color: #ffffff;
 }
 
 html.light .event-detail-screen .ticket-info-card {
-  background-color: #ebebed;
+  background-color: transparent;
   color: #17171a;
 }
 
-html.light .event-detail-screen .ticket-info-type,
-html.light .event-detail-screen .ticket-info-seats {
-  background-color: #ebebed;
+html.light .event-detail-screen .ticket-info-type {
+  background-color: #e8e8ea;
+  border-color: #dcdce0;
   color: #17171a;
+}
+
+html.light .event-detail-screen .ticket-info-seats {
+  background-color: #f4f4f6;
+  color: #000000;
 }
 
 html.light .event-detail-screen .ticket-info-label {
-  color: #626269;
+  color: #6b7280;
+}
+
+html.light .event-detail-screen .ticket-info-value {
+  color: #000000;
+}
+
+html.light .event-detail-screen .order-number-row {
+  color: #17171a;
+}
+
+html.light .event-detail-screen .order-number-row p {
+  color: #6b7280;
 }
 
 html.light .event-detail-screen [role='tablist'] {

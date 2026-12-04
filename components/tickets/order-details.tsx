@@ -28,7 +28,7 @@ const TicketMap = dynamic(() => import('./ticket-map'), {
 const HEADER_H = 88
 
 function StickyHeader({ ticket, scrolled }: { ticket: Ticket; scrolled: boolean }) {
-  const { backToLanding, openSafetix } = useApp()
+  const { backToLanding } = useApp()
   const { t } = useTranslation()
   return (
     <div
@@ -43,14 +43,14 @@ function StickyHeader({ ticket, scrolled }: { ticket: Ticket; scrolled: boolean 
         <img src={ticket.posterUrl} alt="" className="h-full w-full object-cover object-top" />
         <div className="absolute inset-0 bg-black/55" />
       </div>
-      <div className="relative flex h-full items-center justify-between gap-3 px-4 pt-2 text-white">
+      <div className="ticket-sticky-header relative flex h-full items-center justify-between gap-3 px-4 pt-2 text-white">
         <button
           type="button"
           onClick={backToLanding}
           aria-label={t('backMyEvents')}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-black/55 shadow-lg"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/55 text-white shadow-lg"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={20} aria-hidden="true" />
         </button>
         {scrolled && (
           <div className="min-w-0 flex-1 text-center">
@@ -60,11 +60,10 @@ function StickyHeader({ ticket, scrolled }: { ticket: Ticket; scrolled: boolean 
         )}
         <button
           type="button"
-          onClick={() => openSafetix(ticket.id)}
-          aria-label={t('viewBarcodeTickets')}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0052E6] shadow-[0_0_20px_rgba(0,82,230,0.45)]"
+          aria-label="Help"
+          className="ticket-help-button shrink-0 rounded-full bg-[#5C5C5C]/80 px-5 py-2 text-sm font-semibold text-white"
         >
-          <ScanBarcode size={20} />
+          Help
         </button>
       </div>
     </div>
@@ -79,20 +78,20 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
       ? t('transferAccepted', { name: seat.transferStatus.slice('Transfer Accepted: '.length) })
       : seat.transferStatus
   return (
-    <li className="ticket-info-card mb-3 overflow-hidden rounded-[10px] bg-[#16161A]">
-      <div className="ticket-info-type bg-[#1E1E24] px-4 py-3 text-sm font-bold leading-5 text-[#D8D8E0]">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
-      <div className="ticket-info-seats grid grid-cols-3 px-4 pb-5 pt-3">
-        <div className="min-w-0">
-          <p className="ticket-info-label text-xs font-normal uppercase leading-5 tracking-[0.06em] text-[#9E9EA8]">{t('section')}</p>
-          <p className="mt-0.5 truncate text-xl font-extrabold leading-6">{seat.section}</p>
+    <li className="ticket-info-card mx-4 mb-3 overflow-hidden rounded-none">
+      <div className="ticket-info-type border-b border-[#323236] bg-[#262629] px-4 py-3.5 text-[14px] font-bold leading-5 text-white">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
+      <div className="ticket-info-seats grid grid-cols-3 bg-[#1A1A1D] px-4 py-3.5">
+        <div className="min-w-0 text-left">
+          <p className="ticket-info-label text-[11px] font-semibold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
+          <p className="ticket-info-value mt-0.5 truncate text-[15px] font-extrabold leading-5 text-white">{seat.section}</p>
         </div>
         <div className="min-w-0 text-center">
-          <p className="ticket-info-label text-xs font-normal uppercase leading-5 tracking-[0.06em] text-[#9E9EA8]">{t('row')}</p>
-          <p className="mt-0.5 truncate text-xl font-extrabold leading-6">{seat.row}</p>
+          <p className="ticket-info-label text-[11px] font-semibold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('row')}</p>
+          <p className="ticket-info-value mt-0.5 truncate text-[15px] font-extrabold leading-5 text-white">{seat.row}</p>
         </div>
         <div className="min-w-0 text-right">
-          <p className="ticket-info-label text-xs font-normal uppercase leading-5 tracking-[0.06em] text-[#9E9EA8]">{t('seat')}</p>
-          <p className="mt-0.5 truncate text-xl font-extrabold leading-6">{seat.seat}</p>
+          <p className="ticket-info-label text-[11px] font-semibold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('seat')}</p>
+          <p className="ticket-info-value mt-0.5 truncate text-[15px] font-extrabold leading-5 text-white">{seat.seat}</p>
         </div>
       </div>
       {seat.transferStatus && (
@@ -242,32 +241,32 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
         <div className="relative aspect-[16/9] w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ticket.posterUrl} alt="" className="h-full w-full object-cover object-top" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black" />
-          <p className="absolute bottom-0 left-0 max-w-[94%] truncate rounded-tr-[14px] bg-black px-4 py-3 text-sm font-extrabold uppercase tracking-wide text-white">
-            {dateBadge(ticket.dateTime)}
+          <p className="ticket-date-tab absolute bottom-0 left-0 max-w-[94%] truncate rounded-none bg-[#1C1C1E] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-white">
+            {dateBadge(ticket.dateTime).replace(/^([^,]+),\s*/, '$1 • ')}
           </p>
         </div>
 
-        <section className="event-summary bg-black px-4 pt-4" aria-label={t('myTickets')}>
-          <h1 className="type-event-title line-clamp-2 break-words text-[19px] font-extrabold uppercase leading-[1.2] text-white" style={{ lineHeight: 1.2 }}>
+        <section className="ticket-event-panel w-full rounded-none bg-[#1C1C1E] px-4 pb-5 pt-2 text-white" aria-label={t('myTickets')}>
+          <h1 className="type-event-title line-clamp-2 break-words text-[19px] font-extrabold uppercase leading-tight text-white">
             {ticket.artist}
           </h1>
-          <div className="mt-1 flex items-center justify-between gap-3">
-            <p className="min-w-0 max-w-[82%] text-base leading-[1.4] text-[#C8C8D2]">{getTicketVenueLabel(ticket)}</p>
-            <span className="flex shrink-0 items-center gap-1.5 text-sm font-extrabold text-white">
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-[14px] font-normal leading-5 text-[#D4D4D8]">{getTicketVenueLabel(ticket)}</p>
+            <span className="ticket-event-count flex shrink-0 items-center gap-1.5 text-[14px] font-bold text-white">
               <DualTicketIcon size={16} />
               x{count}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => openSafetix(ticket.id)}
-            className="mt-3 mb-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-[7px] bg-[#0052E6] text-base font-extrabold text-white"
-          >
-            <ScanBarcode size={20} aria-hidden="true" />
-            {t('viewTickets')}
-          </button>
         </section>
+
+        <button
+          type="button"
+          onClick={() => openSafetix(ticket.id)}
+          className="event-ticket-cta flex w-full items-center justify-center gap-2.5 rounded-none bg-[#0252CC] py-3.5 text-[15px] font-bold text-white"
+        >
+          <ScanBarcode size={20} aria-hidden="true" />
+          {t('viewTickets')}
+        </button>
 
         <div
           role="tablist"
@@ -300,19 +299,19 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
 
         {tab === 'tickets' ? (
           <div className="px-4 pb-0">
-            <div className="relative z-40 -mx-4 flex items-start justify-between bg-black px-4 pb-[10px] pt-[14px]">
+            <div className="order-number-row -mx-4 flex items-start justify-between px-4 pb-3 pt-5">
               <div className="min-w-0">
-                <h2 className="truncate text-[13px] font-extrabold">
+                <h2 className="truncate text-[15px] font-bold leading-5">
                   {t('order')} {ticket.orderNumber.startsWith('#') ? ticket.orderNumber : `#${ticket.orderNumber}`}
                 </h2>
-                <p className="mt-1 text-[11px] text-[#A0A0AA]">
+                <p className="mt-0.5 text-[13px] font-normal leading-5 text-[#9CA3AF]">
                   x{count} {count === 1 ? t('ticket') : t('ticketsPlural')}
                 </p>
               </div>
               <EllipsisVertical size={18} className="mt-1 shrink-0 text-white" aria-hidden="true" />
             </div>
 
-            <ul className="mt-1">
+            <ul className="-mx-4 mt-0">
               {ticket.seats.map((seat) => (
                 <SeatCard key={seat.id} ticket={ticket} seat={seat} />
               ))}
