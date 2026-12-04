@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   EllipsisVertical,
   RefreshCw,
-  ScanBarcode,
   Share,
 } from 'lucide-react'
 import { useApp } from '@/lib/store'
@@ -28,7 +27,7 @@ const TicketMap = dynamic(() => import('./ticket-map'), {
 const HEADER_H = 88
 
 function StickyHeader({ ticket, scrolled }: { ticket: Ticket; scrolled: boolean }) {
-  const { backToLanding, openSafetix } = useApp()
+  const { backToLanding } = useApp()
   const { t } = useTranslation()
   return (
     <div
@@ -43,31 +42,47 @@ function StickyHeader({ ticket, scrolled }: { ticket: Ticket; scrolled: boolean 
         <img src={ticket.posterUrl} alt="" className="h-full w-full object-cover object-top" />
         <div className="absolute inset-0 bg-black/55" />
       </div>
-      <div className="relative flex h-full items-center justify-between gap-3 px-4 pt-2 text-white">
+      <div className="ticket-sticky-header relative flex h-full items-center justify-between gap-3 px-4 pt-2 text-white">
         <button
           type="button"
           onClick={backToLanding}
           aria-label={t('backMyEvents')}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-black/55 shadow-lg"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/55 text-white shadow-lg"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={20} aria-hidden="true" />
         </button>
         {scrolled && (
           <div className="min-w-0 flex-1 text-center">
-            <p className="type-event-title truncate text-sm font-extrabold">{ticket.artist}</p>
-            <p className="truncate text-xs text-white/80">{getTicketVenueLabel(ticket)}</p>
+            <p className="type-event-title truncate text-sm font-black">{ticket.artist}</p>
+            <p className="ticket-venue-label truncate text-xs font-bold text-white/80">{getTicketVenueLabel(ticket)}</p>
           </div>
         )}
         <button
           type="button"
-          onClick={() => openSafetix(ticket.id)}
-          aria-label={t('viewBarcodeTickets')}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0052E6] shadow-[0_0_20px_rgba(0,82,230,0.45)]"
+          aria-label="Help"
+          className="ticket-help-button shrink-0 rounded-full bg-[#5C5C5C]/80 px-5 py-2 text-sm font-bold text-white"
         >
-          <ScanBarcode size={20} />
+          Help
         </button>
       </div>
     </div>
+  )
+}
+
+function BarcodeFrameIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" className="text-white">
+      <path d="M8 3.5H5.7a2 2 0 0 0-2 2V8M16 3.5h2.3a2 2 0 0 1 2 2V8M8 20.5H5.7a2 2 0 0 1-2-2V16M16 20.5h2.3a2 2 0 0 0 2-2V16" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="6.2" y="8.5" width="1.6" height="9" rx="0.8" fill="currentColor" />
+      <rect x="8.2" y="8.5" width="1.6" height="5.5" rx="0.8" fill="currentColor" />
+      <rect x="8.2" y="15.5" width="1.6" height="2.5" rx="0.8" fill="currentColor" />
+      <rect x="10.2" y="8.5" width="1.6" height="9" rx="0.8" fill="currentColor" />
+      <rect x="12.2" y="8.5" width="1.6" height="5.5" rx="0.8" fill="currentColor" />
+      <rect x="12.2" y="15.5" width="1.6" height="2.5" rx="0.8" fill="currentColor" />
+      <rect x="14.2" y="8.5" width="1.6" height="5.5" rx="0.8" fill="currentColor" />
+      <rect x="14.2" y="15.5" width="1.6" height="2.5" rx="0.8" fill="currentColor" />
+      <rect x="16.2" y="8.5" width="1.6" height="9" rx="0.8" fill="currentColor" />
+    </svg>
   )
 }
 
@@ -79,20 +94,21 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
       ? t('transferAccepted', { name: seat.transferStatus.slice('Transfer Accepted: '.length) })
       : seat.transferStatus
   return (
-    <li className="mb-[10px] overflow-hidden rounded-md bg-[#16161A]">
-      <div className="bg-[#1E1E24] px-3 py-2 text-xs font-normal leading-[18px] text-[#D8D8E0]">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
-      <div className="grid grid-cols-3 px-3 pb-3 pt-2.5">
-        <div className="min-w-0">
-          <p className="text-[10px] font-normal uppercase leading-4 tracking-wide text-[#9E9EA8]">{t('section')}</p>
-          <p className="mt-0.5 truncate text-base font-extrabold leading-[18px]">{seat.section}</p>
+    <li className="ticket-info-card mx-4 mb-3 overflow-hidden rounded-none">
+      <div className="ticket-info-type bg-[#262629] px-4 py-3.5 text-[15px] font-extrabold leading-5 text-white">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
+      <div role="separator" aria-orientation="horizontal" className="ticket-info-divider h-px w-full" />
+      <div className="ticket-info-seats grid grid-cols-3 bg-[#1A1A1D] px-4 py-3.5">
+        <div className="min-w-0 text-left">
+          <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
+          <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
         </div>
         <div className="min-w-0 text-center">
-          <p className="text-[10px] font-normal uppercase leading-4 tracking-wide text-[#9E9EA8]">{t('row')}</p>
-          <p className="mt-0.5 truncate text-base font-extrabold leading-[18px]">{seat.row}</p>
+          <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('row')}</p>
+          <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.row}</p>
         </div>
         <div className="min-w-0 text-right">
-          <p className="text-[10px] font-normal uppercase leading-4 tracking-wide text-[#9E9EA8]">{t('seat')}</p>
-          <p className="mt-0.5 truncate text-base font-extrabold leading-[18px]">{seat.seat}</p>
+          <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('seat')}</p>
+          <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.seat}</p>
         </div>
       </div>
       {seat.transferStatus && (
@@ -100,7 +116,7 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
           <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#6b6b6b]">
             <ArrowUpRight size={24} className="text-white" aria-hidden="true" />
           </span>
-          <p className="min-w-0 truncate text-[22px]">{transferStatus}</p>
+          <p className="min-w-0 truncate text-[22px] font-semibold">{transferStatus}</p>
         </div>
       )}
     </li>
@@ -172,13 +188,13 @@ function EventShareCard({ ticket, shape }: { ticket: Ticket; shape: 'square' | '
           isSquare ? 'bottom-[8%] min-h-[27%] px-4 py-3' : 'bottom-[8%] min-h-[29%] px-5 py-4'
         }`}
       >
-        <p className={`truncate font-semibold tracking-wide text-white/75 ${isSquare ? 'text-[10px]' : 'text-xs'}`}>
+        <p className={`ticket-event-date truncate font-extrabold tracking-wide text-white/75 ${isSquare ? 'text-[10px]' : 'text-xs'}`}>
           {dateBadge(ticket.dateTime)}
         </p>
         <h2 className={`type-event-title mt-2 line-clamp-2 font-extrabold uppercase leading-tight ${isSquare ? 'text-base' : 'text-xl'}`}>
           {ticket.artist}
         </h2>
-        <p className={`mt-2 truncate text-white/75 ${isSquare ? 'text-xs' : 'text-sm'}`}>
+        <p className={`ticket-venue-label mt-2 truncate text-white/75 ${isSquare ? 'text-xs' : 'text-sm'}`}>
           {getTicketVenueLabel(ticket)}
         </p>
       </div>
@@ -232,7 +248,7 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
   }
 
   return (
-    <div className="compact-screen relative mx-auto h-full w-full max-w-[430px] overflow-x-hidden bg-black">
+    <div className="event-detail-screen compact-screen relative mx-auto h-full w-full max-w-[430px] overflow-x-hidden bg-black px-2">
       <div
         className="no-scrollbar h-full overflow-y-auto"
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 210)}
@@ -242,32 +258,32 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
         <div className="relative aspect-[16/9] w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ticket.posterUrl} alt="" className="h-full w-full object-cover object-top" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black" />
-          <p className="absolute bottom-0 left-0 max-w-[94%] truncate rounded-tr-md bg-black px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-white">
-            {dateBadge(ticket.dateTime)}
+          <p className="ticket-event-date ticket-date-tab absolute bottom-0 left-0 max-w-[94%] truncate rounded-none bg-[#1C1C1E] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-white">
+            {dateBadge(ticket.dateTime).replace(/^([^,]+),\s*/, '$1 • ')}
           </p>
         </div>
 
-        <section className="bg-black px-4 pt-3" aria-label={t('myTickets')}>
-          <h1 className="type-event-title line-clamp-2 break-words text-[17px] font-extrabold uppercase leading-[1.2] text-white" style={{ lineHeight: 1.2 }}>
+        <section className="ticket-event-panel w-full rounded-none bg-[#1C1C1E] px-4 pb-5 pt-2 text-white" aria-label={t('myTickets')}>
+          <h1 className="type-event-title line-clamp-2 break-words text-[19px] font-black uppercase leading-tight tracking-tight text-white">
             {ticket.artist}
           </h1>
-          <div className="flex items-center justify-between gap-3">
-            <p className="min-w-0 max-w-[82%] text-sm leading-[1.35] text-[#C8C8D2]">{getTicketVenueLabel(ticket)}</p>
-            <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-extrabold text-white">
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <p className="ticket-venue-label min-w-0 truncate text-[14px] font-bold leading-5 text-[#D4D4D8]">{getTicketVenueLabel(ticket)}</p>
+            <span className="ticket-event-count flex shrink-0 items-center gap-1.5 text-[14px] font-extrabold text-white">
               <DualTicketIcon size={16} />
               x{count}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => openSafetix(ticket.id)}
-            className="mt-[6px] mb-[14px] flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-[#0052E6] text-sm font-extrabold text-white"
-          >
-            <ScanBarcode size={20} aria-hidden="true" />
-            {t('viewTickets')}
-          </button>
         </section>
+
+        <button
+          type="button"
+          onClick={() => openSafetix(ticket.id)}
+          className="event-ticket-cta flex w-full items-center justify-center gap-2.5 rounded-none bg-[#0252CC] py-3.5 text-[15px] font-extrabold text-white"
+        >
+          <BarcodeFrameIcon />
+          {t('viewTickets')}
+        </button>
 
         <div
           role="tablist"
@@ -289,7 +305,7 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(id)}
-                className={`relative h-11 text-sm ${active ? 'font-extrabold text-white' : 'font-normal text-[#9E9EA8]'}`}
+                className={`ticket-detail-tab relative h-11 text-[15px] font-extrabold ${active ? 'text-white' : 'text-[#9E9EA8]'}`}
               >
                 {label}
                 <span className={`absolute inset-x-0 bottom-0 ${active ? 'h-[3px] bg-white' : 'h-[3px] bg-transparent'}`} />
@@ -300,19 +316,19 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
 
         {tab === 'tickets' ? (
           <div className="px-4 pb-0">
-            <div className="-mx-4 flex items-start justify-between px-4 pb-[10px] pt-[14px]">
+            <div className="order-number-row -mx-4 flex items-start justify-between px-4 pb-6 pt-5">
               <div className="min-w-0">
-                <h2 className="truncate text-[13px] font-extrabold">
+                <h2 className="ticket-order-number truncate text-[16px] font-black leading-5">
                   {t('order')} {ticket.orderNumber.startsWith('#') ? ticket.orderNumber : `#${ticket.orderNumber}`}
                 </h2>
-                <p className="mt-1 text-[11px] text-[#A0A0AA]">
+                <p className="ticket-order-quantity mt-0.5 text-[14px] font-bold leading-5 text-[#9CA3AF]">
                   x{count} {count === 1 ? t('ticket') : t('ticketsPlural')}
                 </p>
               </div>
               <EllipsisVertical size={18} className="mt-1 shrink-0 text-white" aria-hidden="true" />
             </div>
 
-            <ul className="mt-1">
+            <ul className="-mx-4 mt-0">
               {ticket.seats.map((seat) => (
                 <SeatCard key={seat.id} ticket={ticket} seat={seat} />
               ))}
@@ -380,7 +396,7 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
           className="flex min-h-[42px] flex-1 flex-col items-center justify-center gap-0.5 px-2 text-[#222226]"
         >
           <ArrowUp size={20} aria-hidden="true" />
-          <span className="text-[11px]">{t('upgrade')}</span>
+          <span className="text-[11px] font-semibold">{t('upgrade')}</span>
         </button>
         <span className="h-10 w-px bg-[#E5E5EA]" />
         <button
@@ -389,13 +405,13 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
           disabled={count === 0}
           className="flex min-h-[42px] flex-1 flex-col items-center justify-center gap-0.5 px-2 text-[#0052E6] disabled:opacity-40"
         >
-          <ArrowUpRight size={23} aria-hidden="true" />
-          <span className="text-[11px] text-[#222226]">{t('transfer')}</span>
+          <ArrowUpRight size={23} className="text-[#0052E6]" aria-hidden="true" />
+          <span className="text-[11px] font-semibold text-[#222226]">{t('transfer')}</span>
         </button>
         <span className="h-10 w-px bg-[#E5E5EA]" />
         <button type="button" className="flex min-h-[42px] flex-1 flex-col items-center justify-center gap-0.5 px-2 text-[#222226]">
-          <RefreshCw size={20} aria-hidden="true" />
-          <span className="text-[11px]">{t('sell')}</span>
+          <RefreshCw size={20} className="text-[#0052E6]" aria-hidden="true" />
+          <span className="text-[11px] font-semibold">{t('sell')}</span>
         </button>
       </div>
 
