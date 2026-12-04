@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { City, Seat, TMEvent, TabId, Ticket, TicketView } from './types'
 import { DEFAULT_CITY, DEFAULT_RECENT } from './locations'
 import { generateOrderNumber, uid } from './format'
+import { getNewTicketPurchaseDefaults } from './receipt'
 
 const OLIVIA_POSTER =
   'https://s1.ticketm.net/dam/a/4e1/ca96dd03-8def-46ae-b6d3-9441e992c4e1_TABLET_LANDSCAPE_3_2.jpg'
@@ -126,6 +127,9 @@ interface AppState {
   updateTicket: (id: string, patch: Partial<Ticket>) => void
   moveTicket: (id: string, direction: 'up' | 'down') => void
   deleteTicket: (id: string) => void
+  deletedTicket: { ticket: Ticket; index: number } | null
+  undoDelete: () => void
+  dismissDeletedTicket: () => void
 
   ticketView: { view: TicketView; id: string | null }
   openDetails: (id: string) => void
@@ -176,6 +180,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     id: null,
   })
 
+  const [deletedTicket, setDeletedTicket] = useState<{ ticket: Ticket; index: number } | null>(null)
   const [watchlist, setWatchlist] = useState<TMEvent[]>([])
   const [favorites, setFavorites] = useState<TMEvent[]>([])
   const [browsed, setBrowsed] = useState<TMEvent[]>([])
@@ -240,6 +245,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const addTicket = useCallback(() => {
     const id = uid()
+    const purchaseDefaults = getNewTicketPurchaseDefaults()
     const next: Ticket = {
       id,
       visible: true,
@@ -253,7 +259,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       orderNumber: generateOrderNumber(tickets.map((ticket) => ticket.orderNumber)),
       quantity: 1,
       purchaseType: 'General Sale',
-      purchaseDate: '2027-05-25T14:41',
+      purchaseDate: purchaseDefaults.purchaseDate,
+      receipt: { orderDate: purchaseDefaults.orderDate },
       entryInfo: 'Upper Level',
       presenter: '',
       policyNotice: 'NO BAGS PERMITTED',
@@ -288,10 +295,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  const deleteTicket = useCallback((id: string) => {
-    setTickets((prev) => prev.filter((t) => t.id !== id))
-    setTicketView((prev) => (prev.id === id ? { view: 'landing', id: null } : prev))
-  }, [profile.email])
+  const deleteTicket = useCallback(
+    (id: string) => {
+      const index = tickets.findIndex((t) => t.id === id)
+      if (index < 0) return
+      setDeletedTicket({ ticket: tickets[index], index })
+      setTickets((prev) => prev.filter((t) => t.id !== id))
+      setTicketView((prev) => (prev.id === id ? { view: 'landing', id: null } : prev))
+    },
+    [tickets],
+  )
+
+  const undoDelete = useCallback(() => {
+    if (!deletedTicket) return
+    const { ticket, index } = deletedTicket
+    setTickets((prev) => {
+      if (prev.some((t) => t.id === ticket.id)) return prev
+      const next = [...prev]
+      next.splice(Math.min(index, next.length), 0, ticket)
+      return next
+    })
+    setDeletedTicket(null)
+  }, [deletedTicket])
+
+  const dismissDeletedTicket = useCallback(() => setDeletedTicket(null), [])
 
   const openDetails = useCallback((id: string) => setTicketView({ view: 'details', id }), [])
   const openSafetix = useCallback((id: string) => setTicketView({ view: 'safetix', id }), [])
@@ -327,6 +354,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     updateTicket,
     moveTicket,
     deleteTicket,
+    deletedTicket,
+    undoDelete,
+    dismissDeletedTicket,
     ticketView,
     openDetails,
     openSafetix,

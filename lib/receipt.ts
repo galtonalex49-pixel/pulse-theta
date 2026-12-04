@@ -14,6 +14,27 @@ function parseLocalDateTime(value: string) {
   return new Date(year, (month || 1) - 1, day || 1, hours || 0, minutes || 0)
 }
 
+const NEW_TICKET_PURCHASE_DAYS_BEFORE = 7
+const NEW_TICKET_PURCHASE_HOUR = 14
+const NEW_TICKET_PURCHASE_MINUTE = 53
+
+export function getNewTicketPurchaseDefaults(createdAt: Date = new Date()) {
+  const purchase = new Date(
+    createdAt.getFullYear(),
+    createdAt.getMonth(),
+    createdAt.getDate() - NEW_TICKET_PURCHASE_DAYS_BEFORE,
+    NEW_TICKET_PURCHASE_HOUR,
+    NEW_TICKET_PURCHASE_MINUTE,
+  )
+  const pad = (value: number) => String(value).padStart(2, '0')
+  const month = pad(purchase.getMonth() + 1)
+  const day = pad(purchase.getDate())
+  return {
+    purchaseDate: `${purchase.getFullYear()}-${month}-${day}T${pad(NEW_TICKET_PURCHASE_HOUR)}:${pad(NEW_TICKET_PURCHASE_MINUTE)}`,
+    orderDate: `${month}/${day}/${String(purchase.getFullYear()).slice(-2)}`,
+  }
+}
+
 export function getPurchaseDate(ticket: Ticket) {
   if (ticket.purchaseDate) return ticket.purchaseDate
   const date = parseLocalDateTime(ticket.dateTime)

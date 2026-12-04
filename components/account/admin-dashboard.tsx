@@ -8,7 +8,7 @@ import { dateBadge, generateOrderNumber } from '@/lib/format'
 import { getCurrencyForCountry, getCurrencyPrefix } from '@/lib/currency'
 import { getTicketVenueLabel } from '@/lib/event-display'
 import type { ReceiptSettings, Seat, TMEvent, Ticket } from '@/lib/types'
-import { getPurchaseDate, getReceiptOrderDate, getReceiptSubtotal, getReceiptTotal } from '@/lib/receipt'
+import { getNewTicketPurchaseDefaults, getPurchaseDate, getReceiptOrderDate, getReceiptSubtotal, getReceiptTotal } from '@/lib/receipt'
 import { DualTicketIcon } from '../icons'
 import { useTheme } from '@/lib/theme'
 
@@ -22,6 +22,8 @@ const fetchEvents = async (url: string): Promise<{ events: TMEvent[] }> => {
     return { events: [] }
   }
 }
+
+const UNDO_WINDOW_MS = 8000
 
 const inputCls =
   'h-12 w-full min-w-0 rounded-md border border-white/15 bg-[#1a1a1a] px-3 text-base text-white outline-none placeholder:text-white/30 focus:border-tm-blue-light'
@@ -311,6 +313,7 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
 
   const applyEvent = (event: TMEvent) => {
     const currency = getCurrencyForCountry(event.countryCode)
+    const purchaseDefaults = getNewTicketPurchaseDefaults()
     patch({
       artist: event.name,
       venue: event.venue || ticket.venue,
@@ -319,12 +322,10 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
       countryCode: event.countryCode || ticket.countryCode,
       posterUrl: event.image ?? ticket.posterUrl,
       dateTime: event.dateTime ?? ticket.dateTime,
-      purchaseDate: event.dateTime ? new Date(new Date(event.dateTime).getTime() - 7 * 86400000).toISOString().slice(0, 16) : ticket.purchaseDate,
+      purchaseDate: purchaseDefaults.purchaseDate,
       venueLocation: event.venueLocation || ticket.venueLocation,
-      ...(currency ? {
-        currency,
-        receipt: { ...ticket.receipt, currencyPrefix: getCurrencyPrefix(currency) },
-      } : {}),
+      receipt: { ...ticket.receipt, orderDate: purchaseDefaults.orderDate, ...(currency ? { currencyPrefix: getCurrencyPrefix(currency) } : {}) },
+      ...(currency ? { currency } : {}),
       presenter: event.promoter ? `${event.promoter.toUpperCase()} PRESENTS` : ticket.presenter,
       orderNumber: newOrderNumber(),
       lat: event.lat ?? ticket.lat,
@@ -526,9 +527,15 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
 }
 
 export function AdminDashboard({ onBack }: { onBack: () => void }) {
-  const { tickets, addTicket, moveTicket, profile, setProfile } = useApp()
+  const { tickets, addTicket, moveTicket, profile, setProfile, deletedTicket, undoDelete, dismissDeletedTicket } = useApp()
   const { theme, toggleTheme } = useTheme()
   const [newestId, setNewestId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!deletedTicket) return
+    const timeout = setTimeout(dismissDeletedTicket, UNDO_WINDOW_MS)
+    return () => clearTimeout(timeout)
+  }, [deletedTicket, dismissDeletedTicket])
 
   return (
     <div lang="en" dir="ltr" className="h-full overflow-y-auto pb-28 pt-[max(env(safe-area-inset-top),16px)]">
@@ -594,6 +601,23 @@ export function AdminDashboard({ onBack }: { onBack: () => void }) {
           </div>
         )}
       </section>
+
+      {deletedTicket && (
+        <div role="status" className="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+          <div className="flex w-full max-w-md items-center gap-3 rounded-xl border border-white/15 bg-[#1b1b1b] py-3 pl-4 pr-3 shadow-lg">
+            <p className="min-w-0 flex-1 truncate text-sm text-white/85">
+              <span className="font-bold text-white">{deletedTicket.ticket.artist || 'Ticket'}</span> deleted
+            </p>
+            <button
+              type="button"
+              onClick={undoDelete}
+              className="h-10 shrink-0 rounded-full bg-tm-blue px-4 text-sm font-extrabold text-white"
+            >
+              Undo
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
