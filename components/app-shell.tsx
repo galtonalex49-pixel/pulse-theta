@@ -9,6 +9,7 @@ import { LocationSheet } from './home/location-sheet'
 import { WatchlistTab } from './watchlist/watchlist-tab'
 import { MyTicketsTab } from './tickets/my-tickets-tab'
 import { AccountTab } from './account/account-tab'
+import { ThemeProvider } from '@/lib/theme'
 
 function ActiveTab({ isHomeLoading }: { isHomeLoading: boolean }) {
   const { tab } = useApp()
@@ -50,8 +51,10 @@ function AppContent() {
 
 export function AppShell() {
   return (
-    <AppProvider>
-      <AppContent />
-    </AppProvider>
+    <ThemeProvider>
+      <AppProvider>
+        <AppContent />
+      </AppProvider>
+    </ThemeProvider>
   )
 }
