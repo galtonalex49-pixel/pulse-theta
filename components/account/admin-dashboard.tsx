@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import useSWR from 'swr'
-import { ArrowDown, ArrowLeft, ArrowUp, Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, Moon, Plus, RefreshCw, Search, Sun, Trash2 } from 'lucide-react'
 import { resizeSeats, useApp } from '@/lib/store'
 import { dateBadge, generateOrderNumber } from '@/lib/format'
 import { getCurrencyForCountry, getCurrencyPrefix } from '@/lib/currency'
@@ -10,6 +10,7 @@ import { getTicketVenueLabel } from '@/lib/event-display'
 import type { ReceiptSettings, Seat, TMEvent, Ticket } from '@/lib/types'
 import { getPurchaseDate, getReceiptOrderDate, getReceiptSubtotal, getReceiptTotal } from '@/lib/receipt'
 import { DualTicketIcon } from '../icons'
+import { useTheme } from '@/lib/theme'
 
 const fetchEvents = async (url: string): Promise<{ events: TMEvent[] }> => {
   try {
@@ -526,6 +527,7 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
 
 export function AdminDashboard({ onBack }: { onBack: () => void }) {
   const { tickets, addTicket, moveTicket, profile, setProfile } = useApp()
+  const { theme, toggleTheme } = useTheme()
   const [newestId, setNewestId] = useState<string | null>(null)
 
   return (
@@ -534,7 +536,17 @@ export function AdminDashboard({ onBack }: { onBack: () => void }) {
         <button type="button" onClick={onBack} aria-label="Back to Account" className="shrink-0">
           <ArrowLeft size={30} strokeWidth={2.4} />
         </button>
-        <h1 className="text-2xl font-extrabold uppercase">Edit Details</h1>
+        <h1 className="text-2xl font-extrabold uppercase">Admin dashboard</h1>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          aria-pressed={theme === 'light'}
+          className="ml-auto flex h-10 shrink-0 items-center gap-2 rounded-full border border-white/15 px-3 text-sm font-bold"
+        >
+          {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+          {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+        </button>
       </header>
 
       <section className="space-y-4 px-4 pt-4" aria-label="Profile">
