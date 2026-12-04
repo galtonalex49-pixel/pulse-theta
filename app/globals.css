@@ -453,7 +453,6 @@ html.light .event-detail-screen .ticket-info-card {
 
 html.light .event-detail-screen .ticket-info-type {
   background-color: #e8e8ea;
-  border-color: #d1d5db;
   color: #17171a;
 }
 
@@ -532,4 +531,45 @@ html.light nav[aria-label='Primary'] [class~='text-white'] {
 
 html.light .event-detail-screen .fixed.bottom-\[14px\] {
   background-color: #ffffff;
+}
+
+.event-detail-screen,
+.event-detail-screen * {
+  font-weight: 700 !important;
+}
+
+.event-detail-screen .type-event-title {
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
+.event-detail-screen .ticket-event-date,
+.event-detail-screen .ticket-event-count,
+.event-detail-screen .event-ticket-cta,
+.event-detail-screen [role='tab'],
+.event-detail-screen .ticket-info-type {
+  font-weight: 800 !important;
+}
+
+.event-detail-screen .ticket-venue-label,
+.event-detail-screen .ticket-help-button,
+.event-detail-screen .ticket-order-quantity {
+  font-weight: 700 !important;
+}
+
+.event-detail-screen .ticket-order-number,
+.event-detail-screen .ticket-info-value {
+  font-weight: 900 !important;
+}
+
+.event-detail-screen .ticket-info-label {
+  font-weight: 800 !important;
+}
+
+.event-detail-screen .ticket-info-divider {
+  background-color: #3f3f46;
+}
+
+html.light .event-detail-screen .ticket-info-divider {
+  background-color: #d1d5db;
 }
