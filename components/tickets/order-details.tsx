@@ -96,7 +96,7 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
   return (
     <li className="ticket-info-card mx-4 mb-3 overflow-hidden rounded-none">
       <div className="ticket-info-type bg-[#262629] px-4 py-3.5 text-[15px] font-extrabold leading-5 text-white">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
-      <div role="separator" aria-orientation="horizontal" className="ticket-info-divider h-2 w-full" />
+      <div role="separator" aria-orientation="horizontal" className="ticket-info-divider h-px w-full" />
       <div className="ticket-info-seats grid grid-cols-3 bg-[#1A1A1D] px-4 py-3.5">
         <div className="min-w-0 text-left">
           <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
@@ -248,7 +248,7 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
   }
 
   return (
-    <div className="event-detail-screen compact-screen relative mx-auto h-full w-full max-w-[430px] overflow-x-hidden bg-black">
+    <div className="event-detail-screen compact-screen relative mx-auto h-full w-full max-w-[430px] overflow-x-hidden bg-black px-2">
       <div
         className="no-scrollbar h-full overflow-y-auto"
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 210)}
@@ -279,7 +279,7 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
         <button
           type="button"
           onClick={() => openSafetix(ticket.id)}
-          className="event-ticket-cta flex w-full items-center justify-center gap-2.5 rounded-none bg-[#0252CC] py-3.5 text-[15px] font-extrabold text-white"
+          className="event-ticket-cta mx-4 flex w-[calc(100%-2rem)] items-center justify-center gap-2.5 rounded-none bg-[#0252CC] py-3.5 text-[15px] font-extrabold text-white"
         >
           <BarcodeFrameIcon />
           {t('viewTickets')}
@@ -405,12 +405,12 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
           disabled={count === 0}
           className="flex min-h-[42px] flex-1 flex-col items-center justify-center gap-0.5 px-2 text-[#0052E6] disabled:opacity-40"
         >
-          <ArrowUpRight size={23} aria-hidden="true" />
+          <ArrowUpRight size={23} className="text-[#0052E6]" aria-hidden="true" />
           <span className="text-[11px] font-semibold text-[#222226]">{t('transfer')}</span>
         </button>
         <span className="h-10 w-px bg-[#E5E5EA]" />
         <button type="button" className="flex min-h-[42px] flex-1 flex-col items-center justify-center gap-0.5 px-2 text-[#222226]">
-          <RefreshCw size={20} aria-hidden="true" />
+          <RefreshCw size={20} className="text-[#0052E6]" aria-hidden="true" />
           <span className="text-[11px] font-semibold">{t('sell')}</span>
         </button>
       </div>
