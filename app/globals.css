@@ -10,12 +10,11 @@
   font-display: swap;
 }
 
-
 @custom-variant dark (&:is(.dark *));
 
 @theme {
   --font-sans: 'Averta', -apple-system, BlinkMacSystemFont, sans-serif;
-  --color-tm-black: #0a0a0c;
+  --color-tm-black: var(--app-background, #0a0a0c);
   --color-tm-surface: #141418;
   --color-tm-card: #141418;
   --color-tm-row: #18181d;
@@ -198,8 +197,8 @@
 
 html,
 body {
-  background: #0a0a0c;
-  color: #ffffff;
+  background: var(--app-background, #0a0a0c);
+  color: var(--app-foreground, #ffffff);
   letter-spacing: -0.01em;
   -webkit-tap-highlight-color: transparent;
   font-synthesis: weight;
@@ -359,4 +358,227 @@ h6 {
   .transfer-spinner-ring-inner {
     animation-duration: 3s;
   }
+}
+
+:root {
+  --app-background: #0a0a0c;
+  --app-foreground: #ffffff;
+}
+
+html.light {
+  color-scheme: light;
+  --app-background: #ffffff;
+  --app-foreground: #17171a;
+  --color-tm-black: #ffffff;
+}
+
+html.light body,
+html.light body > div {
+  background-color: #ffffff;
+  color: #17171a;
+}
+
+html.light [class~='bg-black'],
+html.light [class~='bg-tm-black'] {
+  background-color: #ffffff;
+}
+
+html.light [class~='bg-[#111]'],
+html.light [class~='bg-[#141414]'],
+html.light [class~='bg-[#1a1a1a]'],
+html.light [class~='bg-[#1a1a1e]'],
+html.light [class~='bg-[#1b1b1b]'],
+html.light [class~='bg-[#141418]'],
+html.light [class~='bg-[#16161A]'],
+html.light [class~='bg-[#1E1E24]'],
+html.light [class~='bg-[#18181d]'],
+html.light [class~='bg-[#1C1C21]'],
+html.light [class~='bg-[#25252A]'] {
+  background-color: #f0f0f2;
+}
+
+html.light [class~='text-white'] {
+  color: #17171a;
+}
+
+html.light [class~='text-white/60'],
+html.light [class~='text-white/55'],
+html.light [class~='text-white/45'],
+html.light [class~='text-white/70'],
+html.light [class~='text-[#C8C8D2]'],
+html.light [class~='text-[#D8D8E0]'],
+html.light [class~='text-[#A0A0AA]'],
+html.light [class~='text-[#B0B0BA]'],
+html.light [class~='text-[#9E9EA8]'] {
+  color: #626269;
+}
+
+html.light [class~='bg-tm-blue'],
+html.light [class~='bg-[#0052E6]'] {
+  color: #ffffff;
+}
+
+html.light .event-detail-screen {
+  background-color: #ffffff;
+  color: #17171a;
+}
+
+html.light .event-detail-screen .ticket-event-panel,
+html.light .event-detail-screen .ticket-event-panel [class~='text-white'],
+html.light .event-detail-screen .ticket-date-tab,
+html.light .event-detail-screen .ticket-event-count {
+  color: #ffffff;
+}
+
+html.light .event-detail-screen .ticket-sticky-header,
+html.light .event-detail-screen .ticket-sticky-header button {
+  color: #ffffff;
+}
+
+html.light .event-detail-screen .ticket-help-button {
+  background-color: rgb(92 92 92 / 80%);
+  color: #ffffff;
+}
+
+html.light .event-detail-screen .transfer-auth-screen header,
+html.light .event-detail-screen .transfer-auth-screen header * {
+  color: #ffffff;
+}
+
+html.light .event-detail-screen .transfer-auth-screen button:disabled {
+  color: #6b7280;
+}
+
+html.light .event-detail-screen .event-ticket-cta,
+html.light .event-detail-screen .event-ticket-cta * {
+  color: #ffffff;
+}
+
+html.light .event-detail-screen .ticket-info-card {
+  background-color: transparent;
+  color: #17171a;
+}
+
+html.light .event-detail-screen .ticket-info-type {
+  background-color: #e8e8ea;
+  color: #17171a;
+}
+
+html.light .event-detail-screen .ticket-info-seats {
+  background-color: #f4f4f6;
+  color: #000000;
+}
+
+html.light .event-detail-screen .ticket-info-label {
+  color: #6b7280;
+}
+
+html.light .event-detail-screen .ticket-info-value {
+  color: #000000;
+}
+
+html.light .event-detail-screen .order-number-row {
+  color: #17171a;
+}
+
+html.light .event-detail-screen .order-number-row p {
+  color: #6b7280;
+}
+
+html.light .event-detail-screen [role='tablist'] {
+  background-color: #ffffff;
+  border-color: #dedee1;
+}
+
+html.light .event-detail-screen [role='tab'][aria-selected='true'] {
+  color: #17171a;
+}
+
+html.light .event-detail-screen [role='tab'][aria-selected='false'] {
+  color: #74747a;
+}
+
+html.light .event-detail-screen .z-40 {
+  background-color: #ffffff;
+  color: #17171a;
+}
+
+html.light .event-detail-screen .z-40 svg {
+  color: #17171a;
+}
+
+html.light .event-detail-screen .fixed.bottom-\[14px\] {
+  color: #17171a;
+}
+
+html.light .event-detail-screen .fixed.bottom-\[14px\] span,
+html.light .event-detail-screen .fixed.bottom-\[14px\] button {
+  color: #17171a;
+}
+
+html.light [class~='bg-[#08080a]'],
+html.light [class~='bg-[#111]'],
+html.light [class~='bg-[#101010]'] {
+  background-color: #f0f0f2;
+}
+
+html.light [class~='border-[#1c1c21]'],
+html.light [class~='border-[#26262c]'],
+html.light [class~='border-[#26262C]'] {
+  border-color: #dedee1;
+}
+
+html.light nav[aria-label='Primary'] {
+  background-color: #ffffff;
+  border-color: #dedee1;
+}
+
+html.light nav[aria-label='Primary'] [class~='text-white'] {
+  color: #17171a;
+}
+
+html.light .event-detail-screen .fixed.bottom-\[14px\] {
+  background-color: #ffffff;
+}
+
+.event-detail-screen,
+.event-detail-screen * {
+  font-weight: 700 !important;
+  -webkit-text-stroke: 0.1px currentColor;
+}
+
+.event-detail-screen .type-event-title {
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
+.event-detail-screen .ticket-event-date,
+.event-detail-screen .ticket-event-count,
+.event-detail-screen .event-ticket-cta,
+.event-detail-screen [role='tab'],
+.event-detail-screen .ticket-info-type {
+  font-weight: 800 !important;
+}
+
+.event-detail-screen .ticket-venue-label,
+.event-detail-screen .ticket-help-button,
+.event-detail-screen .ticket-order-quantity {
+  font-weight: 700 !important;
+}
+
+.event-detail-screen .ticket-order-number,
+.event-detail-screen .ticket-info-value {
+  font-weight: 900 !important;
+}
+
+.event-detail-screen .ticket-info-label {
+  font-weight: 800 !important;
+}
+
+.event-detail-screen .ticket-info-divider {
+  background-color: #70707a;
+}
+
+html.light .event-detail-screen .ticket-info-divider {
+  background-color: #9ca3af;
 }

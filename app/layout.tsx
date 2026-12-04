@@ -8,8 +8,8 @@ export const metadata: Metadata = {
     'Mobile ticketing experience: discover live events, manage your tickets, view SafeTix barcodes, and transfer seats.',
   generator: 'v0.app',
   icons: {
-    icon: '/app-icon.jpeg',
-    apple: '/app-icon.jpeg',
+    icon: '/app-icon.jpg',
+    apple: '/app-icon.jpg',
   },
   appleWebApp: {
     capable: true,

@@ -60,7 +60,7 @@ export default function TicketMap({ lat, lng, name }: TicketMapProps) {
           type="button"
           onClick={() => mapRef.current?.zoomIn()}
           aria-label="Zoom in"
-          className="flex size-8 items-center justify-center border-b border-[#D4D4DC] bg-white text-xl font-normal leading-none text-[#222226]"
+          className="flex size-8 items-center justify-center border-b border-[#D4D4DC] bg-white text-xl font-bold leading-none text-[#222226]"
         >
           +
         </button>
@@ -68,7 +68,7 @@ export default function TicketMap({ lat, lng, name }: TicketMapProps) {
           type="button"
           onClick={() => mapRef.current?.zoomOut()}
           aria-label="Zoom out"
-          className="flex size-8 items-center justify-center bg-white text-xl font-normal leading-none text-[#222226]"
+          className="flex size-8 items-center justify-center bg-white text-xl font-bold leading-none text-[#222226]"
         >
           −
         </button>
