@@ -10,7 +10,6 @@
   font-display: swap;
 }
 
-
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -441,6 +440,15 @@ html.light .event-detail-screen .ticket-help-button {
   color: #ffffff;
 }
 
+html.light .event-detail-screen .transfer-auth-screen header,
+html.light .event-detail-screen .transfer-auth-screen header * {
+  color: #ffffff;
+}
+
+html.light .event-detail-screen .transfer-auth-screen button:disabled {
+  color: #6b7280;
+}
+
 html.light .event-detail-screen .event-ticket-cta,
 html.light .event-detail-screen .event-ticket-cta * {
   color: #ffffff;
@@ -536,6 +544,7 @@ html.light .event-detail-screen .fixed.bottom-\[14px\] {
 .event-detail-screen,
 .event-detail-screen * {
   font-weight: 700 !important;
+  -webkit-text-stroke: 0.1px currentColor;
 }
 
 .event-detail-screen .type-event-title {

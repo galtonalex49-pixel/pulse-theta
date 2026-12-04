@@ -279,7 +279,7 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
         <button
           type="button"
           onClick={() => openSafetix(ticket.id)}
-          className="event-ticket-cta mx-4 flex w-[calc(100%-2rem)] items-center justify-center gap-2.5 rounded-none bg-[#0252CC] py-3.5 text-[15px] font-extrabold text-white"
+          className="event-ticket-cta flex w-full items-center justify-center gap-2.5 rounded-none bg-[#0252CC] py-3.5 text-[15px] font-extrabold text-white"
         >
           <BarcodeFrameIcon />
           {t('viewTickets')}

@@ -236,7 +236,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
 
   if (step === 'auth') {
     return (
-      <div className="absolute inset-x-0 bottom-0 z-50 mx-auto flex h-[92%] max-w-[430px] flex-col overflow-hidden rounded-t-[28px] bg-white" role="dialog" aria-modal="true" aria-label={t('authentication')}>
+      <div className="transfer-auth-screen absolute inset-x-0 bottom-0 z-50 mx-auto flex h-[92%] max-w-[430px] flex-col overflow-hidden rounded-t-[28px] bg-white" role="dialog" aria-modal="true" aria-label={t('authentication')}>
         <div className="relative h-[20%] min-h-[150px] shrink-0 overflow-hidden bg-black">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ticket.posterUrl} alt="" className="h-full w-full object-cover object-top opacity-50" />
@@ -248,19 +248,19 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
           <button
             type="button"
             onClick={onClose}
-            className="absolute left-5 text-[20px] font-medium"
+            className="absolute left-5 text-[16px] font-extrabold"
           >
             {t('cancel')}
           </button>
-          <h2 className="text-[20px] font-medium">{t('authentication')}</h2>
+          <h2 className="text-[18px] font-extrabold">{t('authentication')}</h2>
         </header>
-        <div className="flex flex-1 items-center overflow-y-auto px-4 pb-16 pt-6">
-          <div className="w-full rounded-lg bg-white p-7 text-[#222] shadow-[0_8px_40px_rgba(0,0,0,0.18)]">
-            <h3 className="text-[26px] font-extrabold leading-tight">{t('authenticateAccount')}</h3>
-            <p className="mt-6 text-[18px] leading-snug">
+        <div className="flex min-h-0 flex-1 items-start overflow-y-auto px-4 py-4">
+          <div className="min-w-0 w-full rounded-lg bg-white p-5 text-[#222] shadow-[0_8px_40px_rgba(0,0,0,0.18)]">
+            <h3 className="break-words text-[21px] font-extrabold leading-tight">{t('authenticateAccount')}</h3>
+            <p className="mt-4 text-[15px] leading-6">
               {t('oneTimeCodeSent')} {t('enterCodeBelow')}
             </p>
-            <label htmlFor="one-time-code" className="mt-8 block text-[18px] text-[#555]">
+            <label htmlFor="one-time-code" className="mt-6 block text-[15px] font-extrabold text-[#555]">
               {t('oneTimeCode')}
             </label>
             <input
@@ -269,14 +269,14 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
               autoComplete="one-time-code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="mt-3 h-[56px] w-full rounded-[4px] border-2 border-[#2a5bdc] bg-white px-4 text-[20px] outline-none"
+              className="mt-3 h-12 w-full rounded-[4px] border-2 border-[#2a5bdc] bg-white px-4 text-[18px] font-bold outline-none"
             />
-            <p className="mt-5 text-lg text-[#555]">{t('receiveCodeWait')}</p>
+            <p className="mt-4 text-[15px] leading-6 text-[#555]">{t('receiveCodeWait')}</p>
             <button
               type="button"
               disabled={code.trim() === ''}
               onClick={() => setStep('select')}
-              className="mt-8 h-[56px] w-full rounded-[4px] bg-tm-blue text-2xl font-medium text-white disabled:bg-[#e0e0e0] disabled:text-[#888]"
+              className="mt-6 h-12 w-full rounded-[4px] bg-tm-blue text-lg font-extrabold text-white disabled:bg-[#e0e0e0] disabled:text-[#888]"
             >
               {t('confirmCode')}
             </button>
