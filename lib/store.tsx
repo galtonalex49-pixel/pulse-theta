@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import type { City, Seat, TMEvent, TabId, Ticket, TicketView } from './types'
+import type { City, Seat, TMEvent, TabId, Ticket, TicketView, TransferTemplate } from './types'
 import { DEFAULT_CITY, DEFAULT_RECENT } from './locations'
 import { generateOrderNumber, uid } from './format'
 import { getNewTicketPurchaseDefaults } from './receipt'
@@ -147,6 +147,8 @@ interface AppState {
   setProfile: (patch: Partial<Profile>) => void
   accountPage: 'main' | 'edit'
   setAccountPage: (page: 'main' | 'edit') => void
+  defaultTransferTemplate: TransferTemplate
+  setDefaultTransferTemplate: (template: TransferTemplate) => void
 }
 
 const AppContext = createContext<AppState | null>(null)
@@ -193,17 +195,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   })
   const [accountPage, setAccountPage] = useState<'main' | 'edit'>('main')
   const [storageReady, setStorageReady] = useState(false)
+  const [defaultTransferTemplate, setDefaultTransferTemplate] = useState<TransferTemplate>('a')
 
   useEffect(() => {
     try {
       const savedCity = localStorage.getItem(HOME_CITY_STORAGE_KEY)
       const saved = localStorage.getItem('ticketmaster-app-state')
       if (saved) {
-        const parsed = JSON.parse(saved) as Partial<{ tickets: Ticket[]; profile: Profile; location: City; recentLocations: City[] }>
+        const parsed = JSON.parse(saved) as Partial<{ tickets: Ticket[]; profile: Profile; location: City; recentLocations: City[]; defaultTransferTemplate: TransferTemplate }>
         if (Array.isArray(parsed.tickets)) setTickets(migrateLegacyOrderNumbers(parsed.tickets))
         if (parsed.profile) setProfileState((prev) => ({ ...prev, ...parsed.profile }))
         if (parsed.location) setLocation(parsed.location)
         if (Array.isArray(parsed.recentLocations)) setRecentLocations(parsed.recentLocations)
+        if (parsed.defaultTransferTemplate === 'a' || parsed.defaultTransferTemplate === 'b') {
+          setDefaultTransferTemplate(parsed.defaultTransferTemplate)
+        }
       }
       if (savedCity) {
         const city = JSON.parse(savedCity) as City
@@ -221,9 +227,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!storageReady) return
-    localStorage.setItem('ticketmaster-app-state', JSON.stringify({ tickets, profile, location, recentLocations }))
+    localStorage.setItem('ticketmaster-app-state', JSON.stringify({ tickets, profile, location, recentLocations, defaultTransferTemplate }))
     localStorage.setItem(HOME_CITY_STORAGE_KEY, JSON.stringify(location))
-  }, [tickets, profile, location, recentLocations, storageReady])
+  }, [tickets, profile, location, recentLocations, defaultTransferTemplate, storageReady])
 
   const setTab = useCallback((next: TabId) => {
     setTabState(next)
@@ -371,6 +377,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setProfile,
     accountPage,
     setAccountPage,
+    defaultTransferTemplate,
+    setDefaultTransferTemplate,
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

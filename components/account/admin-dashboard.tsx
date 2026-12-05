@@ -7,8 +7,7 @@ import { resizeSeats, useApp } from '@/lib/store'
 import { dateBadge, generateOrderNumber } from '@/lib/format'
 import { getCurrencyForCountry, getCurrencyPrefix } from '@/lib/currency'
 import { getTicketVenueLabel } from '@/lib/event-display'
-import type { ReceiptSettings, Seat, TMEvent, Ticket, TransferTemplate } from '@/lib/types'
-import { TRANSFER_TEMPLATE_OPTIONS } from '@/lib/transfer-templates'
+import type { ReceiptSettings, Seat, TMEvent, Ticket } from '@/lib/types'
 import { getNewTicketPurchaseDefaults, getPurchaseDate, getReceiptOrderDate, getReceiptSubtotal, getReceiptTotal } from '@/lib/receipt'
 import { DualTicketIcon } from '../icons'
 import { useTheme } from '@/lib/theme'
@@ -614,15 +613,6 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
           <Field label="Purchase date" type="datetime-local" value={getPurchaseDate(ticket)} onChange={(v) => v && patch({ purchaseDate: v })} />
           <Field label="Receipt order date" value={getReceiptOrderDate(ticket)} onChange={(v) => patchReceipt({ orderDate: v })} placeholder="MM/DD/YY" />
           <TicketFormatSelector ticket={ticket} onChange={patch} />
-        <SelectField
-          label="Transfer email template"
-          value={ticket.transferTemplate ?? 'a'}
-          onChange={(value) => patch({ transferTemplate: value as TransferTemplate })}
-        >
-          {TRANSFER_TEMPLATE_OPTIONS.map((option) => (
-            <option key={option.id} value={option.id}>{option.label}</option>
-          ))}
-        </SelectField>
           <div className="grid grid-cols-2 gap-3">
             <Field
               label="Currency code"

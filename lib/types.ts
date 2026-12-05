@@ -62,7 +62,6 @@ export interface Ticket {
   venueLocation?: string
   ticketTypeOverride?: string
   ticketFormat?: 'reserved' | 'general_admission'
-  transferTemplate?: TransferTemplate
   badgeText?: string
   purchaseDate?: string
   ticketPrice?: number

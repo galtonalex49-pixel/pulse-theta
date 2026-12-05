@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useApp } from '@/lib/store'
 import { useTranslation } from '@/lib/use-translation'
+import { TRANSFER_TEMPLATE_OPTIONS } from '@/lib/transfer-templates'
 import { AdminDashboard } from './admin-dashboard'
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -99,10 +100,12 @@ function ToggleRow({
 }
 
 export function AccountTab() {
-  const { accountPage, setAccountPage, setTab, setLocationSheetOpen } = useApp()
+  const { accountPage, setAccountPage, setTab, setLocationSheetOpen, defaultTransferTemplate, setDefaultTransferTemplate } =
+    useApp()
   const { t } = useTranslation()
   const [locationContent, setLocationContent] = useState(false)
   const [notifications, setNotifications] = useState(true)
+  const [securityOpen, setSecurityOpen] = useState(false)
 
   if (accountPage === 'edit') return <AdminDashboard onBack={() => setAccountPage('main')} />
 
@@ -156,7 +159,34 @@ export function AccountTab() {
           label={t('editDetails')}
           onClick={() => setAccountPage('edit')}
         />
-        <Row icon={<ShieldCheck size={20} strokeWidth={1.5} />} label={t('security')} />
+        <Row
+          icon={<ShieldCheck size={20} strokeWidth={1.5} />}
+          label={t('security')}
+          onClick={() => setSecurityOpen((open) => !open)}
+        />
+        {securityOpen && (
+          <fieldset className="border-b border-[#26262c] px-3 py-4">
+            <legend className="mb-3 text-sm font-semibold text-white">Transfer email template</legend>
+            <div className="grid gap-2">
+              {TRANSFER_TEMPLATE_OPTIONS.map((option) => (
+                <label
+                  key={option.id}
+                  className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-md border border-[#2f2f36] px-3 text-sm text-white has-[:checked]:border-tm-blue"
+                >
+                  <input
+                    type="radio"
+                    name="default-transfer-template"
+                    value={option.id}
+                    checked={defaultTransferTemplate === option.id}
+                    onChange={() => setDefaultTransferTemplate(option.id)}
+                    className="size-4 accent-tm-blue"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <Row icon={<CreditCard size={20} strokeWidth={1.5} />} label={t('savedPaymentMethods')} />
       </div>
 

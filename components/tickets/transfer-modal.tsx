@@ -106,7 +106,7 @@ function TextField({
 }
 
 export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: () => void }) {
-  const { updateTicket, profile } = useApp()
+  const { updateTicket, profile, defaultTransferTemplate } = useApp()
   const { locale, t } = useTranslation()
   const [step, setStep] = useState<Step>('loading')
   const [code, setCode] = useState('')
@@ -117,7 +117,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
   const [contactsNote, setContactsNote] = useState('')
   const [sendError, setSendError] = useState('')
   const [sending, setSending] = useState(false)
-  const [template, setTemplate] = useState<TransferTemplate>(ticket.transferTemplate ?? 'a')
+  const [template, setTemplate] = useState<TransferTemplate>(defaultTransferTemplate)
 
   useEffect(() => {
     const timeout = setTimeout(() => setStep('auth'), 2600)
