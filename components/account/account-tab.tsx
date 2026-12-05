@@ -21,6 +21,7 @@ import { useApp } from '@/lib/store'
 import { useTranslation } from '@/lib/use-translation'
 import { TRANSFER_TEMPLATE_OPTIONS } from '@/lib/transfer-templates'
 import { AdminDashboard } from './admin-dashboard'
+import { TransferTemplatePreview } from './transfer-template-preview'
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-2 mt-6 text-base font-extrabold leading-5">{children}</h2>
@@ -167,22 +168,28 @@ export function AccountTab() {
         {securityOpen && (
           <fieldset className="border-b border-[#26262c] px-3 py-4">
             <legend className="mb-3 text-sm font-semibold text-white">Transfer email template</legend>
-            <div className="grid gap-2">
+            <p className="mb-3 text-xs leading-5 text-[#9e9ea8]">
+              Previews use sample event details. Select a template to use it as the default for new transfers.
+            </p>
+            <div className="grid gap-4">
               {TRANSFER_TEMPLATE_OPTIONS.map((option) => (
-                <label
+                <div
                   key={option.id}
-                  className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-md border border-[#2f2f36] px-3 text-sm text-white has-[:checked]:border-tm-blue"
+                  className="overflow-hidden rounded-md border border-[#2f2f36] has-[:checked]:border-tm-blue"
                 >
-                  <input
-                    type="radio"
-                    name="default-transfer-template"
-                    value={option.id}
-                    checked={defaultTransferTemplate === option.id}
-                    onChange={() => setDefaultTransferTemplate(option.id)}
-                    className="size-4 accent-tm-blue"
-                  />
-                  {option.label}
-                </label>
+                  <label className="flex min-h-[44px] cursor-pointer items-center gap-3 px-3 text-sm text-white">
+                    <input
+                      type="radio"
+                      name="default-transfer-template"
+                      value={option.id}
+                      checked={defaultTransferTemplate === option.id}
+                      onChange={() => setDefaultTransferTemplate(option.id)}
+                      className="size-4 accent-tm-blue"
+                    />
+                    {option.label}
+                  </label>
+                  <TransferTemplatePreview template={option.id} label={option.label} />
+                </div>
               ))}
             </div>
           </fieldset>
