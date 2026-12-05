@@ -35,6 +35,10 @@ function formatTransferDateTime(dateTime: string) {
   return `${weekdayAndDate} @ ${displayHour}:${String(minute).padStart(2, '0')} ${period}`
 }
 
+const TM_RECEIVED_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Received"><circle cx="22" cy="22" r="22" fill="#0252CC"/><g transform="rotate(-18 22 22)"><rect x="12" y="11" width="20" height="22" rx="2.5" fill="none" stroke="#FFFFFF" stroke-width="2"/><circle cx="22" cy="11" r="3" fill="#0252CC" stroke="#FFFFFF" stroke-width="2"/></g><path d="M22 16.5v9.5M18.5 22.5l3.5 3.5 3.5-3.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+const TM_ACCEPTED_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Accepted"><circle cx="22" cy="22" r="21" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="22" cy="22" r="13" fill="#9CA3AF"/><path d="M15.5 22.5l4.5 4.5 8.5-9" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+const TM_COMPLETE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Complete"><circle cx="22" cy="22" r="21" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="11" y="12" width="13" height="19" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.8" transform="rotate(-12 17.5 21.5)"/><rect x="20" y="12" width="13" height="19" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.8" transform="rotate(8 26.5 21.5)"/><path d="M23 19.5h6M23 23.5h6" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round"/></svg>`
+
 function createTicketMasterTransferEmail({
   senderName,
   eventName,
@@ -43,7 +47,6 @@ function createTicketMasterTransferEmail({
   seatLines,
   eventUrl,
   bannerImage,
-  assetOrigin,
 }: {
   senderName: string
   eventName: string
@@ -52,7 +55,6 @@ function createTicketMasterTransferEmail({
   seatLines: string[]
   eventUrl: string
   bannerImage: string
-  assetOrigin: string
 }) {
   const safeSenderName = escapeHtml(senderName)
   const safeEventName = escapeHtml(eventName)
@@ -60,16 +62,15 @@ function createTicketMasterTransferEmail({
   const safeVenueLine = escapeHtml(venueLine)
   const safeEventUrl = escapeHtml(eventUrl)
   const safeBannerImage = escapeHtml(bannerImage)
-  const logoUrl = `${assetOrigin}/email/ticketmaster-logo-white.png`
   const seatMarkup = seatLines
     .map((line) => `<p style="margin:0 0 6px;font-size:15px;line-height:1.4;font-weight:700;color:#333333">${escapeHtml(line)}</p>`)
     .join('')
   const heroMarkup = safeBannerImage
     ? `<img src="${safeBannerImage}" alt="${safeEventName} event image" width="552" style="display:block;width:100%;height:auto" />`
     : ''
-  const connector = '<td style="vertical-align:top;padding-top:28px"><div style="height:1px;background:#C9CED8;font-size:0;line-height:0">&nbsp;</div></td>'
-  const step = (file: string, alt: string, label: string, active: boolean) =>
-    `<td align="center" width="72" style="vertical-align:top;width:72px"><img src="${assetOrigin}/email/${file}" width="56" height="56" alt="${alt}" style="display:block;margin:0 auto;width:56px;height:56px" /><div style="padding-top:8px;font-size:13px;font-weight:${active ? 700 : 400};color:${active ? '#0252CC' : '#667085'}">${label}</div></td>`
+  const connector = '<td style="vertical-align:top;padding-top:22px"><div style="height:1px;background:#C9CED8;font-size:0;line-height:0">&nbsp;</div></td>'
+  const step = (icon: string, label: string, active: boolean) =>
+    `<td align="center" width="96" style="vertical-align:top;width:96px"><div style="margin:0 auto;width:44px;height:44px;line-height:0">${icon}</div><div style="padding-top:8px;font-size:13px;line-height:1.2;white-space:nowrap;font-weight:${active ? 700 : 400};color:${active ? '#0252CC' : '#9CA3AF'}">${label}</div></td>`
 
   return `<!doctype html>
 <html lang="en">
@@ -77,15 +78,15 @@ function createTicketMasterTransferEmail({
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F6F8;padding:24px 12px">
       <tr><td align="center">
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF">
-          <tr><td align="center" style="background:#0252CC;padding:22px 24px"><img src="${logoUrl}" alt="Ticket Maste®r" width="260" style="display:block;margin:0 auto;width:260px;max-width:100%;height:auto" /></td></tr>
+          <tr><td align="center" style="background:#0252CC;padding:20px 24px"><svg role="img" aria-label="Ticket Maste&#174;r" width="160" height="20" viewBox="0 0 160 20" style="display:block;margin:0 auto;width:160px;height:20px"><text x="80" y="15" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-style="italic" font-weight="700" fill="#FFFFFF">ticket maste&#174;r</text></svg></td></tr>
           <tr><td style="padding:32px 24px 24px"><p style="margin:0;font-size:24px;line-height:1.3;font-weight:700;text-align:center;color:#333333">Your Ticket Transfer From ${safeSenderName} Is Ready To Be Accepted!</p></td></tr>
           <tr><td style="padding:0 24px 32px">
             <table role="presentation" width="80%" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto"><tr>
-              ${step('icon-received.png', 'Received', 'Received', true)}
+              ${step(TM_RECEIVED_ICON, 'Received', true)}
               ${connector}
-              ${step('icon-accepted.png', 'Accepted', 'Accepted', false)}
+              ${step(TM_ACCEPTED_ICON, 'Accepted', false)}
               ${connector}
-              ${step('icon-complete.png', 'Complete', 'Complete', false)}
+              ${step(TM_COMPLETE_ICON, 'Complete', false)}
             </tr></table>
           </td></tr>
           <tr><td style="padding:0 24px 32px">
@@ -217,7 +218,6 @@ export async function POST(request: Request) {
             seatLines,
             eventUrl,
             bannerImage,
-            assetOrigin: new URL(request.url).origin,
           }),
         }
       : {

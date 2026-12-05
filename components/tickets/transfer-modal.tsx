@@ -5,8 +5,7 @@ import { Check, ChevronLeft, ChevronRight, Contact, FileText, Plus, Send } from 
 import { useApp } from '@/lib/store'
 import { useTranslation } from '@/lib/use-translation'
 import { dateBadge } from '@/lib/format'
-import type { Seat, Ticket, TransferTemplate } from '@/lib/types'
-import { TRANSFER_TEMPLATE_OPTIONS } from '@/lib/transfer-templates'
+import type { Seat, Ticket } from '@/lib/types'
 
 type Step = 'loading' | 'auth' | 'select' | 'method' | 'details'
 
@@ -117,7 +116,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
   const [contactsNote, setContactsNote] = useState('')
   const [sendError, setSendError] = useState('')
   const [sending, setSending] = useState(false)
-  const [template, setTemplate] = useState<TransferTemplate>(defaultTransferTemplate)
+  const template = defaultTransferTemplate
 
   useEffect(() => {
     const timeout = setTimeout(() => setStep('auth'), 2600)
@@ -456,28 +455,6 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
             </p>
           ))}
         </div>
-        <fieldset className="mb-7">
-          <legend className="mb-3 block text-[18px]">Transfer email template</legend>
-          <div className="grid gap-3">
-            {TRANSFER_TEMPLATE_OPTIONS.map((option) => {
-              const active = template === option.id
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setTemplate(option.id)}
-                  className={`flex h-12 items-center justify-between rounded-[4px] border-2 px-4 text-left text-[15px] ${
-                    active ? 'border-tm-blue font-bold text-tm-blue' : 'border-[#d4d4d4] text-[#222]'
-                  }`}
-                >
-                  {option.label}
-                  {active && <Check size={18} strokeWidth={3} aria-hidden="true" />}
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
         <TextField label={t('firstName')} value={first} onChange={setFirst} placeholder={t('enterFirstName')} autoComplete="given-name" />
         <TextField label={t('lastName')} value={last} onChange={setLast} placeholder={t('enterLastName')} autoComplete="family-name" />
         <TextField label={t('email')} type="email" value={email} onChange={setEmail} placeholder={t('enterEmailAddress')} autoComplete="email" />
