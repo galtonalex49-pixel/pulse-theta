@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import useSWR from 'swr'
-import { ArrowDown, ArrowLeft, ArrowUp, Moon, Plus, RefreshCw, Search, Sun, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Moon, Plus, RefreshCw, Search, Sun, Trash2 } from 'lucide-react'
 import { resizeSeats, useApp } from '@/lib/store'
 import { dateBadge, generateOrderNumber } from '@/lib/format'
 import { getCurrencyForCountry, getCurrencyPrefix } from '@/lib/currency'
@@ -257,6 +257,161 @@ function TicketmasterSearch({ onPick }: { onPick: (e: TMEvent) => void }) {
   )
 }
 
+const CUSTOM_OPTION = '__custom__'
+
+const RESERVED_TICKET_TYPES = [
+  'General Sale',
+  'American Express® Presale',
+  'Official Platinum',
+  'Artist Presale',
+  'VIP Nation Presale',
+  'Spotify Presale',
+  'Citi® Cardmember Presale',
+  'Verified Resale Ticket',
+]
+
+const GENERAL_ADMISSION_ZONES = [
+  { label: 'General Admission (GA)', zone: 'GA' },
+  { label: 'GA0', zone: 'GA0' },
+  { label: 'FLOOR', zone: 'FLOOR' },
+  { label: 'PIT', zone: 'PIT' },
+  { label: 'DISCO', zone: 'DISCO' },
+  { label: 'LAWN', zone: 'LAWN' },
+  { label: 'VIP Pit / Early Entry', zone: 'VIP' },
+  { label: 'Standing Room Only (SRO)', zone: 'SRO' },
+]
+
+const TICKET_FORMATS = [
+  { id: 'reserved', title: 'Reserved Seating', subtitle: 'Section · Row · Seat' },
+  { id: 'general_admission', title: 'General Admission', subtitle: 'Floor · Pit · GA · VIP' },
+] as const
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  children: React.ReactNode
+}) {
+  return (
+    <label className="block min-w-0">
+      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">{label}</span>
+      <span className="relative block">
+        <select value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} appearance-none pr-10`}>
+          {children}
+        </select>
+        <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/60" />
+      </span>
+    </label>
+  )
+}
+
+function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: (patch: Partial<Ticket>) => void }) {
+  const labelId = useId()
+  const format = ticket.ticketFormat ?? 'reserved'
+  const zone = ticket.seats[0]?.section ?? ''
+  const zoneOption = GENERAL_ADMISSION_ZONES.find((option) => option.zone === zone)
+  const reservedValue = ticket.ticketTypeOverride ? CUSTOM_OPTION : ticket.purchaseType
+  const setZone = (value: string) => onChange({ seats: ticket.seats.map((seat) => ({ ...seat, section: value })) })
+
+  return (
+    <div className="space-y-3">
+      <span id={labelId} className="block text-xs font-bold uppercase tracking-wider text-white/55">Ticket format</span>
+      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-2 gap-3">
+        {TICKET_FORMATS.map((option) => {
+          const active = format === option.id
+          return (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange({ ticketFormat: option.id })}
+              className={`relative flex min-h-[104px] flex-col items-start justify-between gap-3 rounded-xl border-2 p-3 pr-11 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tm-blue-light ${
+                active ? 'border-tm-blue bg-tm-blue/15' : 'border-white/15 bg-[#1a1a1a] hover:border-white/35'
+              }`}
+            >
+              <span
+                className={`rounded-md bg-tm-blue px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white ${active ? '' : 'invisible'}`}
+              >
+                PICKED
+              </span>
+              <span className="block">
+                <span className="block text-base font-extrabold leading-tight text-white">{option.title}</span>
+                <span className="mt-1 block text-xs leading-snug text-white/60">{option.subtitle}</span>
+              </span>
+              {active && (
+                <span className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-tm-blue text-white">
+                  <Check size={16} strokeWidth={3} aria-hidden="true" />
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+
+      {format === 'reserved' ? (
+        <div className="space-y-3">
+          <SelectField
+            label="Ticket type"
+            value={reservedValue}
+            onChange={(value) =>
+              value === CUSTOM_OPTION
+                ? onChange({ ticketTypeOverride: ticket.purchaseType })
+                : onChange({ purchaseType: value, ticketTypeOverride: '' })
+            }
+          >
+            {RESERVED_TICKET_TYPES.map((type) => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+            <option value={CUSTOM_OPTION}>Custom (Manual Input)</option>
+          </SelectField>
+          <Field
+            label="Manual ticket title"
+            value={ticket.ticketTypeOverride ?? ''}
+            placeholder="Or type custom ticket title (e.g., Amex Presale Tickets® Aisle Seating)..."
+            onChange={(v) => onChange({ ticketTypeOverride: v })}
+          />
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <SelectField
+            label="Section / zone"
+            value={zoneOption?.zone ?? CUSTOM_OPTION}
+            onChange={(value) => setZone(value === CUSTOM_OPTION ? '' : value)}
+          >
+            {GENERAL_ADMISSION_ZONES.map((option) => (
+              <option key={option.zone} value={option.zone}>{option.label}</option>
+            ))}
+            <option value={CUSTOM_OPTION}>Custom (Manual Input)</option>
+          </SelectField>
+          <Field
+            label="Manual section / zone code"
+            value={zone}
+            placeholder="e.g. GA0, FLOOR, PIT, DISCO, VIP"
+            onChange={setZone}
+          />
+          <Field
+            label="Ticket header / tier title"
+            value={ticket.ticketTypeOverride ?? ''}
+            placeholder="e.g. General Sale or Amex Presale Tickets® GA EARLY ENTRY EXPERIENCE"
+            onChange={(v) => onChange({ ticketTypeOverride: v })}
+          />
+          <Field
+            label="Right badge text"
+            value={ticket.badgeText ?? 'GENERAL ADMISSION'}
+            onChange={(v) => onChange({ badgeText: v })}
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
 function SeatEditor({
   index,
   ticket,
@@ -268,13 +423,18 @@ function SeatEditor({
   seat: Seat
   onChange: (patch: Partial<Seat>) => void
 }) {
+  const isReserved = (ticket.ticketFormat ?? 'reserved') === 'reserved'
   return (
     <fieldset className="rounded-lg border border-white/10 p-3">
       <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">Seat card {index + 1}</legend>
-      <div className="grid grid-cols-3 gap-2">
+      <div className={`grid gap-2 ${isReserved ? 'grid-cols-3' : 'grid-cols-1'}`}>
         <Field label="Section" value={seat.section} onChange={(v) => onChange({ section: v })} />
-        <Field label="Row" value={seat.row} onChange={(v) => onChange({ row: v })} />
-        <Field label="Seat" value={seat.seat} onChange={(v) => onChange({ seat: v })} />
+        {isReserved && (
+          <>
+            <Field label="Row" value={seat.row} onChange={(v) => onChange({ row: v })} />
+            <Field label="Seat" value={seat.seat} onChange={(v) => onChange({ seat: v })} />
+          </>
+        )}
       </div>
       <div className="mt-2">
         <Field
@@ -452,14 +612,7 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
           </fieldset>
           <Field label="Purchase date" type="datetime-local" value={getPurchaseDate(ticket)} onChange={(v) => v && patch({ purchaseDate: v })} />
           <Field label="Receipt order date" value={getReceiptOrderDate(ticket)} onChange={(v) => patchReceipt({ orderDate: v })} placeholder="MM/DD/YY" />
-          <label className="block min-w-0">
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Ticket type</span>
-            <select value={ticket.ticketTypeOverride ? '__custom__' : ticket.purchaseType} onChange={(e) => e.target.value === '__custom__' ? patch({ ticketTypeOverride: ticket.purchaseType }) : patch({ purchaseType: e.target.value, ticketTypeOverride: '' })} className={inputCls}>
-              {['American Express® Presale', 'General Sale', 'Official Platinum', 'Artist Presale', 'VIP Nation Presale', 'Spotify Presale', 'Citi® Cardmember Presale'].map((type) => <option key={type} value={type}>{type}</option>)}
-              <option value="__custom__">Custom override</option>
-            </select>
-          </label>
-          <Field label="Custom ticket type override" value={ticket.ticketTypeOverride ?? ''} onChange={(v) => patch({ ticketTypeOverride: v })} />
+          <TicketFormatSelector ticket={ticket} onChange={patch} />
           <div className="grid grid-cols-2 gap-3">
             <Field
               label="Currency code"

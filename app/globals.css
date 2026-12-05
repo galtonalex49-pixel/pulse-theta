@@ -498,6 +498,10 @@ html.light .event-detail-screen [role='tab'][aria-selected='false'] {
   color: #74747a;
 }
 
+html.light .event-detail-screen [role='tab'][aria-selected='true'] > span {
+  background-color: #000000 !important;
+}
+
 html.light .event-detail-screen .z-40 {
   background-color: #ffffff;
   color: #17171a;

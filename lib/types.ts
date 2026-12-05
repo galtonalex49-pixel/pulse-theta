@@ -1,5 +1,7 @@
 export type TabId = 'home' | 'watchlist' | 'tickets' | 'account'
 
+export type TransferTemplate = 'a' | 'b'
+
 export interface TMEvent {
   id: string
   name: string
@@ -59,6 +61,8 @@ export interface Ticket {
   policyNotice?: string
   venueLocation?: string
   ticketTypeOverride?: string
+  ticketFormat?: 'reserved' | 'general_admission'
+  badgeText?: string
   purchaseDate?: string
   ticketPrice?: number
   serviceFee?: number
