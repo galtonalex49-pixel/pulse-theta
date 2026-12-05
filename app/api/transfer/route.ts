@@ -20,6 +20,102 @@ function escapeHtml(value: string) {
 }
 
 
+function formatTransferDateTime(dateTime: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(dateTime)
+  if (!match) return ''
+  const [year, month, day, hour, minute] = match.slice(1).map(Number)
+  const weekdayAndDate = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: '2-digit',
+    timeZone: 'UTC',
+  })
+  const displayHour = hour % 12 || 12
+  const period = hour >= 12 ? 'PM' : 'AM'
+  return `${weekdayAndDate} @ ${displayHour}:${String(minute).padStart(2, '0')} ${period}`
+}
+
+function createTicketMasterTransferEmail({
+  senderName,
+  eventName,
+  dateLine,
+  venueLine,
+  seatLines,
+  eventUrl,
+  bannerImage,
+  assetOrigin,
+}: {
+  senderName: string
+  eventName: string
+  dateLine: string
+  venueLine: string
+  seatLines: string[]
+  eventUrl: string
+  bannerImage: string
+  assetOrigin: string
+}) {
+  const safeSenderName = escapeHtml(senderName)
+  const safeEventName = escapeHtml(eventName)
+  const safeDateLine = escapeHtml(dateLine)
+  const safeVenueLine = escapeHtml(venueLine)
+  const safeEventUrl = escapeHtml(eventUrl)
+  const safeBannerImage = escapeHtml(bannerImage)
+  const logoUrl = `${assetOrigin}/email/ticketmaster-logo-white.png`
+  const seatMarkup = seatLines
+    .map((line) => `<p style="margin:0 0 6px;font-size:15px;line-height:1.4;font-weight:700;color:#333333">${escapeHtml(line)}</p>`)
+    .join('')
+  const heroMarkup = safeBannerImage
+    ? `<img src="${safeBannerImage}" alt="${safeEventName} event image" width="552" style="display:block;width:100%;height:auto" />`
+    : ''
+  const connector = '<td style="vertical-align:top;padding-top:28px"><div style="height:1px;background:#C9CED8;font-size:0;line-height:0">&nbsp;</div></td>'
+  const step = (file: string, alt: string, label: string, active: boolean) =>
+    `<td align="center" width="72" style="vertical-align:top;width:72px"><img src="${assetOrigin}/email/${file}" width="56" height="56" alt="${alt}" style="display:block;margin:0 auto;width:56px;height:56px" /><div style="padding-top:8px;font-size:13px;font-weight:${active ? 700 : 400};color:${active ? '#0252CC' : '#667085'}">${label}</div></td>`
+
+  return `<!doctype html>
+<html lang="en">
+  <body style="margin:0;background:#F5F6F8;color:#333333;font-family:Arial,Helvetica,sans-serif">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F6F8;padding:24px 12px">
+      <tr><td align="center">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF">
+          <tr><td align="center" style="background:#0252CC;padding:22px 24px"><img src="${logoUrl}" alt="Ticket Maste®r" width="260" style="display:block;margin:0 auto;width:260px;max-width:100%;height:auto" /></td></tr>
+          <tr><td style="padding:32px 24px 24px"><p style="margin:0;font-size:24px;line-height:1.3;font-weight:700;text-align:center;color:#333333">Your Ticket Transfer From ${safeSenderName} Is Ready To Be Accepted!</p></td></tr>
+          <tr><td style="padding:0 24px 32px">
+            <table role="presentation" width="80%" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto"><tr>
+              ${step('icon-received.png', 'Received', 'Received', true)}
+              ${connector}
+              ${step('icon-accepted.png', 'Accepted', 'Accepted', false)}
+              ${connector}
+              ${step('icon-complete.png', 'Complete', 'Complete', false)}
+            </tr></table>
+          </td></tr>
+          <tr><td style="padding:0 24px 32px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E2E5EC;background:#F5F6F8;border-radius:8px">
+              <tr><td style="padding:20px">
+                <p style="margin:0 0 6px;font-size:18px;line-height:1.3;font-weight:700;color:#333333">${safeEventName}</p>
+                <p style="margin:0 0 4px;font-size:14px;line-height:1.5;color:#333333">${safeDateLine}</p>
+                <p style="margin:0;font-size:14px;line-height:1.5;color:#666666">${safeVenueLine}</p>
+              </td></tr>
+              <tr><td style="padding:20px;border-top:1px solid #E2E5EC">${seatMarkup}</td></tr>
+              <tr><td style="padding:0">${heroMarkup}</td></tr>
+              <tr><td style="padding:20px;background:#FFFFFF;border-top:1px solid #E2E5EC">
+                <a href="${safeEventUrl}" style="display:block;background:#0252CC;color:#FFFFFF;text-decoration:none;text-align:center;font-weight:700;font-size:15px;letter-spacing:.5px;padding:14px 16px;border-radius:4px">ACCEPT TICKETS</a>
+                <p style="margin:16px 0 12px;font-size:12px;line-height:1.5;color:#666666">By clicking &quot;ACCEPT TICKETS&quot;, you agree to our <a href="https://www.ticketmaster.com/legal" style="color:#0252CC;text-decoration:underline">Terms of Use</a> and any applicable ticket back terms.</p>
+                <p style="margin:0 0 12px;font-size:12px;line-height:1.5;color:#666666">If the tickets were obtained fraudulently by the person transferring them, they may be canceled at any time, removed from your account and no longer available for use.</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#666666">This email is NOT your ticket.</p>
+              </td></tr>
+            </table>
+          </td></tr>
+          <tr><td style="padding:0 24px 40px">
+            <p style="margin:0 0 10px;font-size:18px;font-weight:700;color:#333333">Transfer Status: Received</p>
+            <p style="margin:0;font-size:14px;line-height:1.6;color:#333333">You have successfully accepted your ticket transfer from ${safeSenderName} and you&#39;re now on your way to see ${safeEventName}.</p>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>`
+}
+
 function createTransferEmail({ senderName, recipientName, eventName, eventDate, venue, seats, eventUrl, bannerImage, ticketQuantity }: {
   senderName: string
   recipientName: string
@@ -77,7 +173,7 @@ function createTransferEmail({ senderName, recipientName, eventName, eventDate, 
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { ticketId?: unknown; ownerEmail?: unknown; recipientEmail?: unknown; email?: unknown; senderName?: unknown; recipientName?: unknown; eventName?: unknown; eventDate?: unknown; venue?: unknown; seats?: unknown; ticketDetails?: { seats?: Array<{ section?: string; row?: string; seat?: string }> }; bannerImage?: unknown; eventUrl?: unknown; ticketQuantity?: unknown }
+    const body = await request.json() as { ticketId?: unknown; ownerEmail?: unknown; recipientEmail?: unknown; email?: unknown; senderName?: unknown; recipientName?: unknown; eventName?: unknown; eventDate?: unknown; venue?: unknown; seats?: unknown; ticketDetails?: { seats?: Array<{ section?: string; row?: string; seat?: string }> }; bannerImage?: unknown; eventUrl?: unknown; ticketQuantity?: unknown; transferTemplate?: unknown; dateTime?: unknown; venueLine?: unknown; ticketFormat?: unknown; badgeText?: unknown }
     const recipientEmail = typeof body.recipientEmail === 'string'
       ? body.recipientEmail.trim()
       : typeof body.email === 'string'
@@ -103,6 +199,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'OquMail is not configured.' }, { status: 503 })
     }
 
+    const bannerImage = typeof body.bannerImage === 'string' && /^https?:\/\//i.test(body.bannerImage.trim()) ? body.bannerImage.trim() : ''
+    const isGeneralAdmission = body.ticketFormat === 'general_admission'
+    const badgeText = typeof body.badgeText === 'string' && body.badgeText.trim() ? body.badgeText.trim() : 'General Admission'
+    const seatLines = body.ticketDetails?.seats?.map((seat) => isGeneralAdmission
+      ? `Section ${seat.section ?? '—'}, ${badgeText}`
+      : `Section ${seat.section ?? '—'}, Row ${seat.row ?? '—'}, Seat ${seat.seat ?? '—'}`) ?? []
+    const transferEmail = body.transferTemplate === 'b'
+      ? {
+          fromName: 'Ticket Maste®r',
+          subject: `You received tickets from ${senderName}`,
+          html: createTicketMasterTransferEmail({
+            senderName,
+            eventName,
+            dateLine: typeof body.dateTime === 'string' && formatTransferDateTime(body.dateTime) ? formatTransferDateTime(body.dateTime) : eventDate,
+            venueLine: typeof body.venueLine === 'string' && body.venueLine.trim() ? body.venueLine.trim() : venue,
+            seatLines,
+            eventUrl,
+            bannerImage,
+            assetOrigin: new URL(request.url).origin,
+          }),
+        }
+      : {
+          fromName: 'Ticket eTransfer®',
+          subject: `You received tickets from ${senderName}`,
+          html: createTransferEmail({ senderName, recipientName, eventName, eventDate, venue, seats, eventUrl, bannerImage, ticketQuantity }),
+        }
+
     let response: Response
     try {
       response = await fetch('https://api.oqumail.com/api/v1/emails', {
@@ -110,9 +233,9 @@ export async function POST(request: Request) {
         headers: { Authorization: `Bearer ${oqumailApiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           to: [recipientEmail],
-          fromName: 'Ticket eTransfer®',
-          subject: `You received tickets from ${senderName}`,
-          html: createTransferEmail({ senderName, recipientName, eventName, eventDate, venue, seats, eventUrl, bannerImage: typeof body.bannerImage === 'string' && /^https?:\/\//i.test(body.bannerImage.trim()) ? body.bannerImage.trim() : '', ticketQuantity }),
+          fromName: transferEmail.fromName,
+          subject: transferEmail.subject,
+          html: transferEmail.html,
         }),
         signal: AbortSignal.timeout(10_000),
       })
