@@ -29,9 +29,9 @@ export function formatTransferDateTime(dateTime: string) {
   return `${weekdayAndDate} @ ${displayHour}:${String(minute).padStart(2, '0')} ${period}`
 }
 
-const TM_RECEIVED_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Received"><circle cx="22" cy="22" r="22" fill="#0252CC"/><g transform="rotate(-18 22 22)"><rect x="12" y="11" width="20" height="22" rx="2.5" fill="none" stroke="#FFFFFF" stroke-width="2"/><circle cx="22" cy="11" r="3" fill="#0252CC" stroke="#FFFFFF" stroke-width="2"/></g><path d="M22 16.5v9.5M18.5 22.5l3.5 3.5 3.5-3.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-const TM_ACCEPTED_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Accepted"><circle cx="22" cy="22" r="21" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="22" cy="22" r="13" fill="#9CA3AF"/><path d="M15.5 22.5l4.5 4.5 8.5-9" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-const TM_COMPLETE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Complete"><circle cx="22" cy="22" r="21" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="11" y="12" width="13" height="19" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.8" transform="rotate(-12 17.5 21.5)"/><rect x="20" y="12" width="13" height="19" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.8" transform="rotate(8 26.5 21.5)"/><path d="M23 19.5h6M23 23.5h6" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round"/></svg>`
+const TM_RECEIVED_ICON = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Meta_AI_received_icon_1600_20261204_115620-Jv6qPEWdwIHjx39Es7SNhWADLG21ZQ.png'
+const TM_ACCEPTED_ICON = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Meta_AI_accepted_icon_1600_20261204_115627-bGKCqqyiq4HyHbeQ7jqlyGIzGmbsE2.png'
+const TM_COMPLETE_ICON = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Meta_AI_complete_icon_1600_20261204_115637-RdhbYrxtt8c0EAVFssMHO46EIYrnBf.png'
 
 export function createTicketMasterTransferEmail({
   senderName,
@@ -41,6 +41,7 @@ export function createTicketMasterTransferEmail({
   seatLines,
   eventUrl,
   bannerImage,
+  logoUrl,
 }: {
   senderName: string
   eventName: string
@@ -49,8 +50,10 @@ export function createTicketMasterTransferEmail({
   seatLines: string[]
   eventUrl: string
   bannerImage: string
+  logoUrl: string
 }) {
   const safeSenderName = escapeHtml(senderName)
+  const safeLogoUrl = escapeHtml(logoUrl)
   const safeEventName = escapeHtml(eventName)
   const safeDateLine = escapeHtml(dateLine)
   const safeVenueLine = escapeHtml(venueLine)
@@ -62,9 +65,12 @@ export function createTicketMasterTransferEmail({
   const heroMarkup = safeBannerImage
     ? `<img src="${safeBannerImage}" alt="${safeEventName} event image" width="552" style="display:block;width:100%;height:auto" />`
     : ''
-  const connector = '<td style="vertical-align:top;padding-top:22px"><div style="height:1px;background:#C9CED8;font-size:0;line-height:0">&nbsp;</div></td>'
-  const step = (icon: string, label: string, active: boolean) =>
-    `<td align="center" width="96" style="vertical-align:top;width:96px"><div style="margin:0 auto;width:44px;height:44px;line-height:0">${icon}</div><div style="padding-top:8px;font-size:13px;line-height:1.2;white-space:nowrap;font-weight:${active ? 700 : 400};color:${active ? '#0252CC' : '#9CA3AF'}">${label}</div></td>`
+  const stepIconCell = (src: string, alt: string) =>
+    `<td width="120" align="center" style="width:120px;height:44px;vertical-align:middle"><img src="${src}" width="44" height="44" alt="${alt}" style="display:block;width:44px;height:44px;margin:0 auto" /></td>`
+  const stepLabelCell = (label: string, active: boolean) =>
+    `<td width="120" align="center" style="width:120px;vertical-align:top;padding-top:8px;font-size:14px;line-height:1.2;white-space:nowrap;font-weight:${active ? 700 : 400};color:${active ? '#0252CC' : '#9CA3AF'}">${label}</td>`
+  const stepConnector = '<td style="height:44px;vertical-align:middle"><div style="height:2px;background:#C9CED8;font-size:0;line-height:0">&nbsp;</div></td>'
+  const emptyCell = '<td></td>'
 
   return `<!doctype html>
 <html lang="en">
@@ -72,15 +78,13 @@ export function createTicketMasterTransferEmail({
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F6F8;padding:24px 12px">
       <tr><td align="center">
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF">
-          <tr><td align="center" style="background:#0252CC;padding:20px 24px"><svg role="img" aria-label="Ticket Maste&#174;r" width="160" height="20" viewBox="0 0 160 20" style="display:block;margin:0 auto;width:160px;height:20px"><text x="80" y="15" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-style="italic" font-weight="700" fill="#FFFFFF">ticket maste&#174;r</text></svg></td></tr>
+          <tr><td align="center" style="background:#0252CC;padding:20px 24px"><img src="${safeLogoUrl}" alt="Ticket Maste&#174;r" width="135" height="20" style="display:block;margin:0 auto;width:135px;height:20px" /></td></tr>
           <tr><td style="padding:32px 24px 24px"><p style="margin:0;font-size:24px;line-height:1.3;font-weight:700;text-align:center;color:#333333">Your Ticket Transfer From ${safeSenderName} Is Ready To Be Accepted!</p></td></tr>
           <tr><td style="padding:0 24px 32px">
-            <table role="presentation" width="80%" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto"><tr>
-              ${step(TM_RECEIVED_ICON, 'Received', true)}
-              ${connector}
-              ${step(TM_ACCEPTED_ICON, 'Accepted', false)}
-              ${connector}
-              ${step(TM_COMPLETE_ICON, 'Complete', false)}
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>
+              ${stepIconCell(TM_RECEIVED_ICON, 'Received')}${stepConnector}${stepIconCell(TM_ACCEPTED_ICON, 'Accepted')}${stepConnector}${stepIconCell(TM_COMPLETE_ICON, 'Complete')}
+            </tr><tr>
+              ${stepLabelCell('Received', true)}${emptyCell}${stepLabelCell('Accepted', false)}${emptyCell}${stepLabelCell('Complete', false)}
             </tr></table>
           </td></tr>
           <tr><td style="padding:0 24px 32px">

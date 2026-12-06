@@ -27,6 +27,7 @@ const SAMPLE_EMAIL_HTML: Record<TransferTemplate, string> = {
     seatLines: [SAMPLE_SEAT_LINE],
     eventUrl: SAMPLE_EVENT_URL,
     bannerImage: '',
+    logoUrl: '/email/ticketmaster-logo.png',
   }),
 }
 
