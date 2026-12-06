@@ -5,11 +5,6 @@ export const runtime = 'nodejs'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-function publicAssetBase(request: Request) {
-  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
-  return productionHost ? `https://${productionHost}` : new URL(request.url).origin
-}
-
 export async function POST(request: Request) {
   try {
     const body = await request.json() as { ticketId?: unknown; ownerEmail?: unknown; recipientEmail?: unknown; email?: unknown; senderName?: unknown; recipientName?: unknown; eventName?: unknown; eventDate?: unknown; venue?: unknown; seats?: unknown; ticketDetails?: { seats?: Array<{ section?: string; row?: string; seat?: string }> }; bannerImage?: unknown; eventUrl?: unknown; ticketQuantity?: unknown; transferTemplate?: unknown; dateTime?: unknown; venueLine?: unknown; ticketFormat?: unknown; badgeText?: unknown }
@@ -46,7 +41,7 @@ export async function POST(request: Request) {
       : `Section ${seat.section ?? '—'}, Row ${seat.row ?? '—'}, Seat ${seat.seat ?? '—'}`) ?? []
     const transferEmail = body.transferTemplate === 'b'
       ? {
-          fromName: 'Ticket Maste®r',
+          fromName: 'Tıcketsmaster',
           subject: `You received tickets from ${senderName}`,
           html: createTicketMasterTransferEmail({
             senderName,
@@ -56,7 +51,6 @@ export async function POST(request: Request) {
             seatLines,
             eventUrl,
             bannerImage,
-            logoUrl: `${publicAssetBase(request)}/email/ticketmaster-logo.png`,
           }),
         }
       : {

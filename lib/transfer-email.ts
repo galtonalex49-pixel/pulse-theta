@@ -33,6 +33,8 @@ const TM_RECEIVED_ICON = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.co
 const TM_ACCEPTED_ICON = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Meta_AI_accepted_icon_1600_20261204_115627-bGKCqqyiq4HyHbeQ7jqlyGIzGmbsE2.png'
 const TM_COMPLETE_ICON = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Meta_AI_complete_icon_1600_20261204_115637-RdhbYrxtt8c0EAVFssMHO46EIYrnBf.png'
 
+const TM_LOGO_URL = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1796596741002-3SjfmXEfwTSqaPGqWjyrsTGlumWjaW.jpg'
+
 export function createTicketMasterTransferEmail({
   senderName,
   eventName,
@@ -41,7 +43,6 @@ export function createTicketMasterTransferEmail({
   seatLines,
   eventUrl,
   bannerImage,
-  logoUrl,
 }: {
   senderName: string
   eventName: string
@@ -50,10 +51,8 @@ export function createTicketMasterTransferEmail({
   seatLines: string[]
   eventUrl: string
   bannerImage: string
-  logoUrl: string
 }) {
   const safeSenderName = escapeHtml(senderName)
-  const safeLogoUrl = escapeHtml(logoUrl)
   const safeEventName = escapeHtml(eventName)
   const safeDateLine = escapeHtml(dateLine)
   const safeVenueLine = escapeHtml(venueLine)
@@ -66,10 +65,10 @@ export function createTicketMasterTransferEmail({
     ? `<img src="${safeBannerImage}" alt="${safeEventName} event image" width="552" style="display:block;width:100%;height:auto" />`
     : ''
   const stepIconCell = (src: string, alt: string) =>
-    `<td width="120" align="center" style="width:120px;height:44px;vertical-align:middle"><img src="${src}" width="44" height="44" alt="${alt}" style="display:block;width:44px;height:44px;margin:0 auto" /></td>`
+    `<td width="80" align="center" style="width:80px;height:32px;vertical-align:middle"><img src="${src}" width="32" height="32" alt="${alt}" style="display:block;width:32px;height:32px;margin:0 auto" /></td>`
   const stepLabelCell = (label: string, active: boolean) =>
-    `<td width="120" align="center" style="width:120px;vertical-align:top;padding-top:8px;font-size:14px;line-height:1.2;white-space:nowrap;font-weight:${active ? 700 : 400};color:${active ? '#0252CC' : '#9CA3AF'}">${label}</td>`
-  const stepConnector = '<td style="height:44px;vertical-align:middle"><div style="height:2px;background:#C9CED8;font-size:0;line-height:0">&nbsp;</div></td>'
+    `<td width="80" align="center" style="width:80px;vertical-align:top;padding-top:6px;font-size:12px;line-height:1.2;white-space:nowrap;font-weight:${active ? 700 : 400};color:${active ? '#0252CC' : '#9CA3AF'}">${label}</td>`
+  const stepConnector = '<td style="vertical-align:top;padding-top:15px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="1" bgcolor="#B8BEC9" style="height:1px;line-height:1px;font-size:1px">&nbsp;</td></tr></table></td>'
   const emptyCell = '<td></td>'
 
   return `<!doctype html>
@@ -78,9 +77,9 @@ export function createTicketMasterTransferEmail({
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F6F8;padding:24px 12px">
       <tr><td align="center">
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF">
-          <tr><td align="center" style="background:#0252CC;padding:20px 24px"><img src="${safeLogoUrl}" alt="Ticket Maste&#174;r" width="135" height="20" style="display:block;margin:0 auto;width:135px;height:20px" /></td></tr>
+          <tr><td align="center" style="background:#004CE0;padding:0"><img src="${TM_LOGO_URL}" alt="Ticket Maste&#174;r" width="120" height="68" style="display:block;margin:0 auto;width:120px;height:68px" /></td></tr>
           <tr><td style="padding:32px 24px 24px"><p style="margin:0;font-size:24px;line-height:1.3;font-weight:700;text-align:center;color:#333333">Your Ticket Transfer From ${safeSenderName} Is Ready To Be Accepted!</p></td></tr>
-          <tr><td style="padding:0 24px 32px">
+          <tr><td style="padding:0 28px 32px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>
               ${stepIconCell(TM_RECEIVED_ICON, 'Received')}${stepConnector}${stepIconCell(TM_ACCEPTED_ICON, 'Accepted')}${stepConnector}${stepIconCell(TM_COMPLETE_ICON, 'Complete')}
             </tr><tr>
