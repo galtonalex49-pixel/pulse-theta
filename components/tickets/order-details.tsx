@@ -363,6 +363,27 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
               {t('getDirections')}
             </a>
 
+            {ticket.seatMapUrl && (
+              <section className="mt-[22px]" aria-labelledby="seat-map-heading">
+                <h2
+                  id="seat-map-heading"
+                  className="mb-[10px] text-[13px] font-extrabold uppercase tracking-[0.03em] text-white"
+                >
+                  Seat Map
+                </h2>
+                <p className="mb-[10px] text-[11px] text-white/70">Venue layout for this event</p>
+                <div className="rounded-md bg-[#f5f5f5] p-[10px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={ticket.seatMapUrl}
+                    alt={`Seat map of ${ticket.venue}`}
+                    loading="lazy"
+                    className="h-auto w-full"
+                  />
+                </div>
+              </section>
+            )}
+
             <section className="mb-[90px] mt-[14px] rounded-md bg-[#16161A] p-[14px]" aria-label={t('shareYourTickets')}>
               <div className="grid grid-cols-[1.15fr_.85fr] gap-3">
                 <div className="relative h-[142px] overflow-hidden rounded-sm bg-[#25252A]">

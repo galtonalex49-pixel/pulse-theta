@@ -20,6 +20,7 @@ export interface TMEvent {
   promoter?: string
   venueLocation?: string
   saleStatus?: string
+  seatMapUrl?: string | null
 }
 
 export interface Seat {
@@ -61,6 +62,7 @@ export interface Ticket {
   presenter?: string
   policyNotice?: string
   venueLocation?: string
+  seatMapUrl?: string
   ticketTypeOverride?: string
   ticketFormat?: 'reserved' | 'general_admission'
   badgeText?: string

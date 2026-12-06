@@ -45,6 +45,7 @@ function normalize(e: any): TMEvent {
     segment: cls?.segment?.name ?? '',
     onSaleStart: e.sales?.public?.startDateTime ?? null,
     saleStatus: e.dates?.status?.code ?? 'onsale',
+    seatMapUrl: e.seatmap?.staticUrl ?? null,
     url: e.url ?? '',
     promoter: e.promoter?.name ?? e.promoters?.[0]?.name ?? '',
     venueLocation: [venue?.address?.line1, venue?.city?.name, venue?.state?.stateCode ?? venue?.state?.name, venue?.country?.countryCode].filter(Boolean).join(', '),

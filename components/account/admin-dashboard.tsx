@@ -502,6 +502,7 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
       orderNumber: newOrderNumber(),
       lat: event.lat ?? ticket.lat,
       lng: event.lng ?? ticket.lng,
+      seatMapUrl: event.seatMapUrl ?? undefined,
     })
   }
 
