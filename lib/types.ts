@@ -19,6 +19,7 @@ export interface TMEvent {
   url: string
   promoter?: string
   venueLocation?: string
+  saleStatus?: string
 }
 
 export interface Seat {

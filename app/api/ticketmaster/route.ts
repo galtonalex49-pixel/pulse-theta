@@ -44,6 +44,7 @@ function normalize(e: any): TMEvent {
     genre: cls?.genre?.name && cls.genre.name !== 'Undefined' ? cls.genre.name : (cls?.segment?.name ?? 'Event'),
     segment: cls?.segment?.name ?? '',
     onSaleStart: e.sales?.public?.startDateTime ?? null,
+    saleStatus: e.dates?.status?.code ?? 'onsale',
     url: e.url ?? '',
     promoter: e.promoter?.name ?? e.promoters?.[0]?.name ?? '',
     venueLocation: [venue?.address?.line1, venue?.city?.name, venue?.state?.stateCode ?? venue?.state?.name, venue?.country?.countryCode].filter(Boolean).join(', '),
@@ -57,7 +58,7 @@ export async function GET(request: NextRequest) {
     size: sp.get('size') ?? '50',
     sort: sp.get('sort') ?? 'relevance,desc',
   })
-  for (const key of ['city', 'countryCode', 'keyword']) {
+  for (const key of ['city', 'countryCode', 'keyword', 'includeTBA', 'includeTBD']) {
     const value = sp.get(key)
     if (value) params.set(key, value)
   }

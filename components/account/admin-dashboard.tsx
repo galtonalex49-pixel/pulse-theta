@@ -12,6 +12,13 @@ import { getNewTicketPurchaseDefaults, getPurchaseDate, getReceiptOrderDate, get
 import { DualTicketIcon } from '../icons'
 import { useTheme } from '@/lib/theme'
 
+const SALE_STATUS_LABELS: Partial<Record<string, string>> = {
+  offsale: 'Sold out',
+  cancelled: 'Cancelled',
+  postponed: 'Postponed',
+  rescheduled: 'Rescheduled',
+}
+
 const fetchEvents = async (url: string): Promise<{ events: TMEvent[] }> => {
   try {
     const response = await fetch(url)
@@ -200,7 +207,7 @@ function TicketmasterSearch({ onPick }: { onPick: (e: TMEvent) => void }) {
   }, [query])
 
   const { data, isLoading } = useSWR(
-    debounced.length >= 2 ? `/api/ticketmaster?keyword=${encodeURIComponent(debounced)}&size=8` : null,
+    debounced.length >= 2 ? `/api/ticketmaster?keyword=${encodeURIComponent(debounced)}&size=20&includeTBA=yes&includeTBD=yes` : null,
     fetchEvents,
     { revalidateOnFocus: false },
   )
@@ -246,6 +253,11 @@ function TicketmasterSearch({ onPick }: { onPick: (e: TMEvent) => void }) {
                   <span className="type-event-title block truncate text-sm font-extrabold">{event.name}</span>
                   <span className="block truncate text-xs text-white/60">
                     {event.dateTime?.slice(0, 10)} • {event.venue}
+                    {SALE_STATUS_LABELS[event.saleStatus ?? 'onsale'] && (
+                      <span className="ml-2 rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                        {SALE_STATUS_LABELS[event.saleStatus ?? 'onsale']}
+                      </span>
+                    )}
                   </span>
                 </span>
               </button>
