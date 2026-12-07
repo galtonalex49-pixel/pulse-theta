@@ -24,7 +24,7 @@ function useOpenEvent() {
 }
 
 function EventImage({ event, className }: { event: TMEvent; className?: string }) {
-  if (!event.image) return <div className={`bg-[#222] ${className ?? ''}`} />
+  if (!event.image) return <div className={`bg-[var(--home-search)] ${className ?? ''}`} />
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={event.image} alt="" loading="lazy" className={`object-cover ${className ?? ''}`} />
@@ -125,7 +125,7 @@ function EventCard({ event, expanded = false }: { event: TMEvent; expanded?: boo
           <div className="flex shrink-0 flex-col items-start leading-none">
             <span className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[var(--home-muted)]">{date.month}</span>
             <span className="mt-1 text-[22px] font-extrabold leading-[22px] text-[var(--home-title)]">{date.day}</span>
-            <span aria-hidden="true" className="mt-1 block h-[3px] w-11" style={{ backgroundColor: dateAccent(event.id) }} />
+            <span aria-hidden="true" className="mt-1 block h-[3px] w-6" style={{ backgroundColor: dateAccent(event.id) }} />
           </div>
         )}
         <div className="min-w-0 flex-1">
@@ -175,7 +175,7 @@ export function TrendingRail({ events, expanded }: { events: TMEvent[]; expanded
               <li key={event.id} className="relative flex h-14 min-w-0 items-center">
                 <span
                   aria-label={t('rank', { rank })}
-                  className="trending-rank pointer-events-none absolute left-0 top-1/2 z-10 -translate-y-1/2 text-[32px] leading-none"
+                  className="trending-rank pointer-events-none absolute left-0 top-1/2 z-10 -translate-y-1/2 text-[40px] leading-none"
                 >
                   {String(rank).padStart(2, '0')}
                 </span>

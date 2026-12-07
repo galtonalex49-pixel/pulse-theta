@@ -48,7 +48,7 @@ export function LocationPin({ size = 18, className }: IconProps) {
 export function FlagBadge({ code, size = 22 }: { code: string; size?: number }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#8c8c94] p-[2px]"
+      className="inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--home-muted)] p-px"
       style={{ width: size, height: size, boxSizing: 'border-box' }}
     >
       <span className="block size-full overflow-hidden rounded-full bg-[#222]">
@@ -60,7 +60,7 @@ export function FlagBadge({ code, size = 22 }: { code: string; size?: number }) 
 }
 
 export function HomeNavIcon({ active }: { active: boolean }) {
-  if (!active) return <MaskedIcon src="/icons/home-outline.png" size={24} className="text-white" />
+  if (!active) return <MaskedIcon src="/icons/home-outline.png" size={24} className="text-[var(--home-sub)]" />
   return (
     <span className="relative inline-block size-6">
       {/* eslint-disable-next-line @next/next/no-img-element */}

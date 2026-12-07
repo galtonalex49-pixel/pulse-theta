@@ -32,12 +32,14 @@ const SAMPLE_EMAIL_HTML: Record<TransferTemplate, string> = {
 
 export function TransferTemplatePreview({ template, label }: { template: TransferTemplate; label: string }) {
   return (
-    <iframe
-      title={`${label} preview`}
-      srcDoc={SAMPLE_EMAIL_HTML[template]}
-      sandbox=""
-      loading="lazy"
-      className="h-[480px] w-full bg-[#F5F6F8]"
-    />
+    <div className="flex justify-center bg-[#e9ebf0] p-3">
+      <iframe
+        title={`${label} mobile preview`}
+        srcDoc={SAMPLE_EMAIL_HTML[template]}
+        sandbox=""
+        loading="lazy"
+        className="h-[640px] w-[375px] max-w-full border-0 bg-[#F5F6F8] shadow-sm"
+      />
+    </div>
   )
 }

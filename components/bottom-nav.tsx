@@ -21,7 +21,7 @@ function TabIcon({ id, active }: { id: TabId; active: boolean }) {
       <Bookmark
         size={24}
         strokeWidth={1.8}
-        className={`size-6 ${active ? 'fill-tm-purple text-tm-purple' : 'text-white'}`}
+        className={`size-6 ${active ? 'fill-tm-purple text-tm-purple' : 'text-[var(--home-sub)]'}`}
         aria-hidden="true"
       />
     )
@@ -30,7 +30,7 @@ function TabIcon({ id, active }: { id: TabId; active: boolean }) {
     <CircleUser
       size={24}
       strokeWidth={1.6}
-      className={`size-6 ${active ? 'text-tm-blue' : 'text-white'}`}
+      className={`size-6 ${active ? 'text-tm-blue' : 'text-[var(--home-sub)]'}`}
       aria-hidden="true"
     />
   )
@@ -48,7 +48,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t('primaryNavigation')}
-      className="fixed bottom-0 left-1/2 z-30 flex h-[76px] w-full max-w-[430px] -translate-x-1/2 items-stretch justify-between border-t border-[#1c1c21] bg-[#08080a] px-4 pb-[max(env(safe-area-inset-bottom),4px)] pt-1"
+      className="fixed bottom-0 left-1/2 z-30 flex h-[76px] w-full max-w-[430px] -translate-x-1/2 items-stretch justify-between border-t border-[var(--home-border)] bg-[var(--app-background)] px-4 pb-[max(env(safe-area-inset-bottom),4px)] pt-1"
     >
       {TABS.map((t) => {
         const active = tab === t.id
@@ -59,7 +59,7 @@ export function BottomNav() {
             onClick={() => setTab(t.id)}
             aria-current={active ? 'page' : undefined}
             className={`flex min-w-0 flex-1 basis-0 flex-col items-center justify-center overflow-hidden px-1 py-1 text-xs leading-[15px] ${
-              active ? 'font-extrabold text-white' : 'font-normal text-[#9e9ea8]'
+              active ? 'font-extrabold text-[var(--home-title)]' : 'font-normal text-[var(--home-muted)]'
             }`}
           >
             <span className="flex size-7 shrink-0 items-center justify-center" aria-hidden="true">
