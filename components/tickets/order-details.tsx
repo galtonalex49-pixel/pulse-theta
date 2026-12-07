@@ -69,23 +69,6 @@ function StickyHeader({ ticket, scrolled }: { ticket: Ticket; scrolled: boolean 
   )
 }
 
-function BarcodeFrameIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" className="text-white">
-      <path d="M8 3.5H5.7a2 2 0 0 0-2 2V8M16 3.5h2.3a2 2 0 0 1 2 2V8M8 20.5H5.7a2 2 0 0 1-2-2V16M16 20.5h2.3a2 2 0 0 0 2-2V16" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="6.2" y="8.5" width="1.6" height="9" rx="0.8" fill="currentColor" />
-      <rect x="8.2" y="8.5" width="1.6" height="5.5" rx="0.8" fill="currentColor" />
-      <rect x="8.2" y="15.5" width="1.6" height="2.5" rx="0.8" fill="currentColor" />
-      <rect x="10.2" y="8.5" width="1.6" height="9" rx="0.8" fill="currentColor" />
-      <rect x="12.2" y="8.5" width="1.6" height="5.5" rx="0.8" fill="currentColor" />
-      <rect x="12.2" y="15.5" width="1.6" height="2.5" rx="0.8" fill="currentColor" />
-      <rect x="14.2" y="8.5" width="1.6" height="5.5" rx="0.8" fill="currentColor" />
-      <rect x="14.2" y="15.5" width="1.6" height="2.5" rx="0.8" fill="currentColor" />
-      <rect x="16.2" y="8.5" width="1.6" height="9" rx="0.8" fill="currentColor" />
-    </svg>
-  )
-}
-
 function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][number] }) {
   const { t } = useTranslation()
   const isGeneralAdmission = ticket.ticketFormat === 'general_admission'
@@ -294,7 +277,8 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
           onClick={() => openSafetix(ticket.id)}
           className="event-ticket-cta flex w-full items-center justify-center gap-2.5 rounded-none bg-[#0252CC] py-3.5 text-[15px] font-extrabold text-white"
         >
-          <BarcodeFrameIcon />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/scan-barcode.png" alt="" aria-hidden="true" width={29} height={24} className="h-6 w-auto" />
           {t('viewTickets')}
         </button>
 

@@ -195,7 +195,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   })
   const [accountPage, setAccountPage] = useState<'main' | 'edit'>('main')
   const [storageReady, setStorageReady] = useState(false)
-  const [defaultTransferTemplate, setDefaultTransferTemplate] = useState<TransferTemplate>('a')
+  const [defaultTransferTemplate, setDefaultTransferTemplate] = useState<TransferTemplate>('b')
 
   useEffect(() => {
     try {
