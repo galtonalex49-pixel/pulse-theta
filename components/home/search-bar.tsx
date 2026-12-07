@@ -17,7 +17,7 @@ export function SearchBar({ value, onChange }: { value: string; onChange: (v: st
   }, [])
 
   return (
-    <div className="relative mx-4 flex h-[56px] items-center rounded-full bg-[#1f1f24] px-2.5 pr-5">
+    <div className="relative mx-4 flex h-[56px] items-center rounded-full bg-[var(--home-search)] px-2.5 pr-5">
       <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-tm-blue">
         <Search size={20} strokeWidth={2.1} className="text-white" aria-hidden="true" />
       </span>
@@ -25,7 +25,7 @@ export function SearchBar({ value, onChange }: { value: string; onChange: (v: st
         {value === '' && (
           <p
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center gap-1 text-[15px] text-[#b5b5c0]"
+            className="pointer-events-none absolute inset-0 flex items-center gap-1 text-[15px] text-[var(--home-muted)]"
           >
             <span>{t('searchFor')}</span>
             <span key={keywords[index]} className="animate-placeholder font-extrabold text-white">

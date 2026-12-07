@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
-import { ChevronRight, MapPin, ArrowRight, UserRound } from 'lucide-react'
+import { ChevronRight, ArrowRight, UserRound } from 'lucide-react'
 import { useApp } from '@/lib/store'
 import { cityLine } from '@/lib/locations'
 import { useTranslation } from '@/lib/use-translation'
@@ -11,6 +11,7 @@ import type { TMEvent } from '@/lib/types'
 import { SearchBar } from './search-bar'
 import { HomeSkeleton } from './home-skeleton'
 import { ForYouRail, MiniRail, RailSection, TrendingRail } from './event-rails'
+import { LocationPin } from '../icons'
 
 export const fetchEvents = async (url: string): Promise<{ events: TMEvent[] }> => {
   try {
@@ -165,8 +166,8 @@ export function HomeTab({ isHomeLoading }: { isHomeLoading: boolean }) {
         className="mb-3 flex min-h-9 w-full items-center gap-2 px-4 py-1.5 text-left"
         aria-label={t('currentLocationChange', { location: cityLine(location) })}
       >
-        <MapPin size={18} className="shrink-0 fill-tm-blue text-tm-blue" aria-hidden="true" />
-        <span className="min-w-0 truncate text-sm font-normal leading-5 text-white">{cityLine(location)}</span>
+        <LocationPin size={20} className="text-[var(--home-pin)]" />
+        <span className="min-w-0 truncate text-lg font-normal leading-6 text-white">{cityLine(location)}</span>
         <ChevronRight size={18} className="shrink-0 text-white" aria-hidden="true" />
       </button>
 

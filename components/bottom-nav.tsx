@@ -58,7 +58,7 @@ export function BottomNav() {
             type="button"
             onClick={() => setTab(t.id)}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-w-0 flex-1 basis-0 flex-col items-center justify-center overflow-hidden px-1 py-1 text-[11px] leading-[15px] ${
+            className={`flex min-w-0 flex-1 basis-0 flex-col items-center justify-center overflow-hidden px-1 py-1 text-xs leading-[15px] ${
               active ? 'font-extrabold text-white' : 'font-normal text-[#9e9ea8]'
             }`}
           >
