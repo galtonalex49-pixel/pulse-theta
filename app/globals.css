@@ -239,6 +239,8 @@ h6 {
   --home-muted: #b5b5c0;
   --home-sub: #c4c4ce;
   --home-pin: #2be8f0;
+  --home-action: #ffffff;
+  --home-action-foreground: #09090b;
 }
 
 html.light {
@@ -251,6 +253,8 @@ html.light {
   --home-muted: #626269;
   --home-sub: #3d3d44;
   --home-pin: #0052e6;
+  --home-action: #f0f0f2;
+  --home-action-foreground: #17171a;
 }
 
 .trending-rank {
@@ -258,12 +262,13 @@ html.light {
   font-style: normal;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  -webkit-text-stroke: 1px #e0c53a;
+  -webkit-text-stroke: 0.8px #e0c53a;
+  paint-order: stroke fill;
 }
 
 html.light .trending-rank {
-  color: #dcc012;
-  -webkit-text-stroke: 0;
+  color: transparent;
+  -webkit-text-stroke: 0.8px #b49b16;
 }
 
 [class~='uppercase'] {
@@ -444,6 +449,11 @@ html.light [class~='text-[#9E9EA8]'] {
 
 html.light [class~='bg-tm-blue'],
 html.light [class~='bg-[#0052E6]'] {
+  color: #ffffff;
+}
+
+html.light [class~='bg-tm-blue'] [class~='text-white'],
+html.light [class~='bg-[#0052E6]'] [class~='text-white'] {
   color: #ffffff;
 }
 

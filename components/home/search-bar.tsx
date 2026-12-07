@@ -28,7 +28,7 @@ export function SearchBar({ value, onChange }: { value: string; onChange: (v: st
             className="pointer-events-none absolute inset-0 flex items-center gap-1 text-[15px] text-[var(--home-muted)]"
           >
             <span>{t('searchFor')}</span>
-            <span key={keywords[index]} className="animate-placeholder font-extrabold text-white">
+            <span key={keywords[index]} className="animate-placeholder font-extrabold text-[var(--home-title)]">
               {keywords[index]}
             </span>
           </p>
@@ -38,7 +38,7 @@ export function SearchBar({ value, onChange }: { value: string; onChange: (v: st
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-label={`${t('searchFor')} ${keywords[index]}`}
-          className="h-10 w-full bg-transparent text-[15px] font-normal text-white outline-none [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-10 w-full bg-transparent text-[15px] font-normal text-[var(--home-title)] outline-none [&::-webkit-search-cancel-button]:appearance-none"
         />
       </div>
     </div>

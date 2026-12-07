@@ -107,6 +107,9 @@ export function createTicketMasterTransferEmail({
             <p style="margin:0 0 10px;font-size:18px;font-weight:700;color:#333333">Transfer Status: Received</p>
             <p style="margin:0;font-size:14px;line-height:1.6;color:#333333">You have successfully accepted your ticket transfer from ${safeSenderName} and you&#39;re now on your way to see ${safeEventName}.</p>
           </td></tr>
+          <tr><td style="overflow:hidden;background:#004CE0;padding:14px 0;color:#FFFFFF;white-space:nowrap">
+            <p style="margin:0;text-align:center;font-size:13px;line-height:1.4;font-weight:700;letter-spacing:2px;color:#FFFFFF">TICKETMASTER&nbsp;&nbsp; · &nbsp;&nbsp;TICKETMASTER&nbsp;&nbsp; · &nbsp;&nbsp;TICKETMASTER&nbsp;&nbsp; · &nbsp;&nbsp;TICKETMASTER&nbsp;&nbsp; · &nbsp;&nbsp;TICKETMASTER</p>
+          </td></tr>
           <tr><td style="background:#004CE0;padding:32px 24px 36px;color:#FFFFFF;text-align:left">
             <p style="margin:0 0 18px;font-size:15px;line-height:1.3;font-weight:700;color:#FFFFFF">LET&#39;S CONNECT</p>
             <p style="margin:0 0 32px;font-size:14px;line-height:1.6;font-weight:700;color:#FFFFFF"><a href="https://www.facebook.com/ticketmaster" style="color:#FFFFFF;text-decoration:none">Facebook</a>&nbsp;&nbsp;&nbsp;<a href="https://x.com/ticketmaster" style="color:#FFFFFF;text-decoration:none">X</a>&nbsp;&nbsp;&nbsp;<a href="https://blog.ticketmaster.com" style="color:#FFFFFF;text-decoration:none">Blog</a>&nbsp;&nbsp;&nbsp;<a href="https://www.youtube.com/@ticketmaster" style="color:#FFFFFF;text-decoration:none">YouTube</a>&nbsp;&nbsp;&nbsp;<a href="https://www.instagram.com/ticketmaster" style="color:#FFFFFF;text-decoration:none">Instagram</a>&nbsp;&nbsp;&nbsp;<a href="https://www.tiktok.com/@ticketmaster" style="color:#FFFFFF;text-decoration:none">TikTok</a></p>

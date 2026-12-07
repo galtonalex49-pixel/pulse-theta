@@ -63,9 +63,9 @@ function SearchResults({ query, onPick }: { query: string; onPick: (e: TMEvent) 
 
   return (
     <section aria-label={t('searchResults')} className="mt-6 px-4">
-      {isLoading && <p className="py-6 text-center text-white/60">{t('searching')}</p>}
+      {isLoading && <p className="py-6 text-center text-[var(--home-muted)]">{t('searching')}</p>}
       {!isLoading && debounced.length >= 2 && events.length === 0 && (
-        <p className="py-6 text-center text-white/60">{t('noSearchResults', { query: debounced })}</p>
+        <p className="py-6 text-center text-[var(--home-muted)]">{t('noSearchResults', { query: debounced })}</p>
       )}
       <ul className="flex flex-col gap-2">
         {events.map((event) => {
@@ -75,7 +75,7 @@ function SearchResults({ query, onPick }: { query: string; onPick: (e: TMEvent) 
               <button
                 type="button"
                 onClick={() => onPick(event)}
-                className="flex w-full items-center gap-3 border border-white/10 bg-[#161616] text-left"
+                className="flex w-full items-center gap-3 border border-[var(--home-border)] bg-[var(--home-card)] text-left text-[var(--home-title)]"
               >
                 {event.image && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -83,7 +83,7 @@ function SearchResults({ query, onPick }: { query: string; onPick: (e: TMEvent) 
                 )}
                 <span className="flex min-w-0 flex-1 flex-col py-2 pr-3">
                   <span className="type-event-title truncate text-base font-extrabold">{event.name}</span>
-                  <span className="truncate text-sm text-white/60">
+                  <span className="truncate text-sm text-[var(--home-muted)]">
                     {date ? `${date.month} ${date.day} • ` : ''}
                     {event.venue}
                   </span>
@@ -167,8 +167,8 @@ export function HomeTab({ isHomeLoading }: { isHomeLoading: boolean }) {
         aria-label={t('currentLocationChange', { location: cityLine(location) })}
       >
         <LocationPin size={20} className="text-[var(--home-pin)]" />
-        <span className="min-w-0 truncate text-lg font-normal leading-6 text-white">{cityLine(location)}</span>
-        <ChevronRight size={18} className="shrink-0 text-white" aria-hidden="true" />
+        <span className="min-w-0 truncate text-lg font-normal leading-6 text-[var(--home-title)]">{cityLine(location)}</span>
+        <ChevronRight size={18} className="shrink-0 text-[var(--home-title)]" aria-hidden="true" />
       </button>
 
       {showSkeleton && query.trim().length < 2 ? (
@@ -187,7 +187,7 @@ export function HomeTab({ isHomeLoading }: { isHomeLoading: boolean }) {
           ) : (
             <>
               {sections.empty && !showSkeleton && (
-                <p className="mx-6 mt-12 text-center text-white/60">
+                <p className="mx-6 mt-12 text-center text-[var(--home-muted)]">
                   {t('noEventsHere', { city: location.name })} {t('tryAnotherCity')}
                 </p>
               )}
@@ -229,7 +229,7 @@ export function HomeTab({ isHomeLoading }: { isHomeLoading: boolean }) {
         type="button"
         onClick={() => setTab('account')}
         aria-label="Sign in. Keep track of events and set favorites"
-        className="fixed bottom-[84px] left-1/2 z-20 flex h-[62px] w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2 items-center gap-3 rounded-full bg-white px-3 pr-4 text-left text-black shadow-2xl"
+        className="fixed bottom-[84px] left-1/2 z-20 flex h-[62px] w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--home-border)] bg-[var(--home-action)] px-3 pr-4 text-left text-[var(--home-action-foreground)] shadow-2xl"
       >
         <span className="flex size-[42px] shrink-0 items-center justify-center rounded-full bg-tm-blue">
           <UserRound size={21} className="text-white" aria-hidden="true" />

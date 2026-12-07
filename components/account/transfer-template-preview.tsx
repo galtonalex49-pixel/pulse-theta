@@ -37,7 +37,7 @@ export function TransferTemplatePreview({ template, label }: { template: Transfe
       srcDoc={SAMPLE_EMAIL_HTML[template]}
       sandbox=""
       loading="lazy"
-      className="h-[480px] w-full bg-[#F5F6F8]"
+      className="h-[480px] w-full border-0 bg-[#F5F6F8]"
     />
   )
 }

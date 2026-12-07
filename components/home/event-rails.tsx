@@ -24,7 +24,7 @@ function useOpenEvent() {
 }
 
 function EventImage({ event, className }: { event: TMEvent; className?: string }) {
-  if (!event.image) return <div className={`bg-[#222] ${className ?? ''}`} />
+  if (!event.image) return <div className={`bg-[var(--home-search)] ${className ?? ''}`} />
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={event.image} alt="" loading="lazy" className={`object-cover ${className ?? ''}`} />
