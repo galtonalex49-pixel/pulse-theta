@@ -262,13 +262,13 @@ html.light {
   font-style: normal;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  -webkit-text-stroke: 0.22px rgb(224 197 58 / 38%);
+  -webkit-text-stroke: 0.6px rgb(224 197 58 / 76%);
   paint-order: stroke fill;
 }
 
 html.light .trending-rank {
   color: transparent;
-  -webkit-text-stroke: 0.22px rgb(180 155 22 / 34%);
+  -webkit-text-stroke: 0.6px rgb(180 155 22 / 70%);
 }
 
 [class~='uppercase'] {

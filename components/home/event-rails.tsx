@@ -175,7 +175,7 @@ export function TrendingRail({ events, expanded }: { events: TMEvent[]; expanded
               <li key={event.id} className="relative flex h-14 min-w-0 items-center">
                 <span
                   aria-label={t('rank', { rank })}
-                  className="trending-rank pointer-events-none absolute left-0 top-1/2 z-10 -translate-y-1/2 text-[32px] leading-none"
+                  className="trending-rank pointer-events-none absolute left-0 top-1/2 z-10 -translate-y-1/2 text-[40px] leading-none"
                 >
                   {String(rank).padStart(2, '0')}
                 </span>
