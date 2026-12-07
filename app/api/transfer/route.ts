@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       : `Section ${seat.section ?? '—'}, Row ${seat.row ?? '—'}, Seat ${seat.seat ?? '—'}`) ?? []
     const transferEmail = body.transferTemplate === 'b'
       ? {
-          fromName: 'Ticket Maste®r',
+          fromName: 'Tıcketmaster',
           subject: `You received tickets from ${senderName}`,
           html: createTicketMasterTransferEmail({
             senderName,

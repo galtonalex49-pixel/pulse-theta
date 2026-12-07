@@ -60,7 +60,8 @@ function SeatSlide({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][num
     <li className="flex w-full min-w-0 shrink-0 snap-center justify-center px-4">
       <div className="w-full max-w-[320px] overflow-hidden rounded-xl bg-[#111] shadow-2xl">
         <div className="bg-tm-blue py-3 text-center">
-          <span className="text-[22px] font-extrabold leading-7 tracking-tight">ticketmaster</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/ticketmaster-wordmark.png" alt="Ticketmaster" className="mx-auto block h-[22px] w-auto" />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className="relative">

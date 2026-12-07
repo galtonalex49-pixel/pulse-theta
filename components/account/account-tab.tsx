@@ -20,6 +20,7 @@ import {
 import { useApp } from '@/lib/store'
 import { useTranslation } from '@/lib/use-translation'
 import { TRANSFER_TEMPLATE_OPTIONS } from '@/lib/transfer-templates'
+import type { TransferTemplate } from '@/lib/types'
 import { AdminDashboard } from './admin-dashboard'
 import { TransferTemplatePreview } from './transfer-template-preview'
 
@@ -107,6 +108,7 @@ export function AccountTab() {
   const [locationContent, setLocationContent] = useState(false)
   const [notifications, setNotifications] = useState(true)
   const [securityOpen, setSecurityOpen] = useState(false)
+  const [previewTemplate, setPreviewTemplate] = useState<TransferTemplate | null>(null)
 
   if (accountPage === 'edit') return <AdminDashboard onBack={() => setAccountPage('main')} />
 
@@ -188,7 +190,23 @@ export function AccountTab() {
                     />
                     {option.label}
                   </label>
-                  <TransferTemplatePreview template={option.id} label={option.label} />
+                  <div className="flex min-h-[44px] items-center justify-between gap-3 border-t border-[#2f2f36] px-3">
+                    <span className="text-xs text-[#9e9ea8]">Sample event details</span>
+                    <button
+                      type="button"
+                      aria-expanded={previewTemplate === option.id}
+                      aria-controls={`${option.id}-transfer-preview`}
+                      onClick={() => setPreviewTemplate((current) => (current === option.id ? null : option.id))}
+                      className="min-h-[44px] text-sm font-semibold text-tm-blue"
+                    >
+                      {previewTemplate === option.id ? 'Hide preview' : 'Show preview'}
+                    </button>
+                  </div>
+                  {previewTemplate === option.id && (
+                    <div id={`${option.id}-transfer-preview`}>
+                      <TransferTemplatePreview template={option.id} label={option.label} />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
