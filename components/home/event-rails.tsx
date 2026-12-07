@@ -125,7 +125,7 @@ function EventCard({ event, expanded = false }: { event: TMEvent; expanded?: boo
           <div className="flex shrink-0 flex-col items-start leading-none">
             <span className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[var(--home-muted)]">{date.month}</span>
             <span className="mt-1 text-[22px] font-extrabold leading-[22px] text-[var(--home-title)]">{date.day}</span>
-            <span aria-hidden="true" className="mt-1 block h-[3px] w-7" style={{ backgroundColor: dateAccent(event.id) }} />
+            <span aria-hidden="true" className="mt-1 block h-[3px] w-6" style={{ backgroundColor: dateAccent(event.id) }} />
           </div>
         )}
         <div className="min-w-0 flex-1">
