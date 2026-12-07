@@ -229,12 +229,41 @@ h6 {
   font-weight: 800;
 }
 
+:root {
+  --home-card: #17171b;
+  --home-info: #1a1a1e;
+  --home-row: #111215;
+  --home-border: #26262c;
+  --home-search: #1f1f24;
+  --home-title: #ffffff;
+  --home-muted: #b5b5c0;
+  --home-sub: #c4c4ce;
+  --home-pin: #2be8f0;
+}
+
+html.light {
+  --home-card: #ffffff;
+  --home-info: #ffffff;
+  --home-row: #ffffff;
+  --home-border: #dedee1;
+  --home-search: #ececf0;
+  --home-title: #17171a;
+  --home-muted: #626269;
+  --home-sub: #3d3d44;
+  --home-pin: #0052e6;
+}
+
 .trending-rank {
   color: transparent;
   font-style: normal;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  -webkit-text-stroke: 1.8px #d8c438;
+  -webkit-text-stroke: 1px #e0c53a;
+}
+
+html.light .trending-rank {
+  color: #dcc012;
+  -webkit-text-stroke: 0;
 }
 
 [class~='uppercase'] {

@@ -107,6 +107,14 @@ export function createTicketMasterTransferEmail({
             <p style="margin:0 0 10px;font-size:18px;font-weight:700;color:#333333">Transfer Status: Received</p>
             <p style="margin:0;font-size:14px;line-height:1.6;color:#333333">You have successfully accepted your ticket transfer from ${safeSenderName} and you&#39;re now on your way to see ${safeEventName}.</p>
           </td></tr>
+          <tr><td style="background:#004CE0;padding:32px 24px 36px;color:#FFFFFF;text-align:left">
+            <p style="margin:0 0 18px;font-size:15px;line-height:1.3;font-weight:700;color:#FFFFFF">LET&#39;S CONNECT</p>
+            <p style="margin:0 0 32px;font-size:14px;line-height:1.6;font-weight:700;color:#FFFFFF"><a href="https://www.facebook.com/ticketmaster" style="color:#FFFFFF;text-decoration:none">Facebook</a>&nbsp;&nbsp;&nbsp;<a href="https://x.com/ticketmaster" style="color:#FFFFFF;text-decoration:none">X</a>&nbsp;&nbsp;&nbsp;<a href="https://blog.ticketmaster.com" style="color:#FFFFFF;text-decoration:none">Blog</a>&nbsp;&nbsp;&nbsp;<a href="https://www.youtube.com/@ticketmaster" style="color:#FFFFFF;text-decoration:none">YouTube</a>&nbsp;&nbsp;&nbsp;<a href="https://www.instagram.com/ticketmaster" style="color:#FFFFFF;text-decoration:none">Instagram</a>&nbsp;&nbsp;&nbsp;<a href="https://www.tiktok.com/@ticketmaster" style="color:#FFFFFF;text-decoration:none">TikTok</a></p>
+            <p style="margin:0 0 32px;font-size:14px;line-height:1.5;font-weight:700;color:#FFFFFF">NEED HELP? <a href="https://help.ticketmaster.com" style="color:#FFFFFF;text-decoration:underline">Contact our Fan Support Team</a></p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="1" bgcolor="#7FA3F2" style="height:1px;line-height:1px;font-size:1px">&nbsp;</td></tr></table>
+            <p style="margin:24px 0 24px;font-size:15px;line-height:1.3;font-weight:700;color:#FFFFFF">Ticketmaster</p>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:#FFFFFF">&copy; 2026 Ticketmaster. All rights reserved.</p>
+          </td></tr>
         </table>
       </td></tr>
     </table>
