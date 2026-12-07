@@ -73,12 +73,13 @@ export function createTicketMasterTransferEmail({
 
   return `<!doctype html>
 <html lang="en">
+  <head><meta name="viewport" content="width=device-width, initial-scale=1" /></head>
   <body style="margin:0;background:#F5F6F8;color:#333333;font-family:Arial,Helvetica,sans-serif">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F6F8;padding:24px 12px">
       <tr><td align="center">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;table-layout:fixed;background:#FFFFFF">
           <tr><td align="center" style="background:#004CE0;padding:0"><img src="${TM_LOGO_URL}" alt="Ticket Maste&#174;r" width="120" height="68" style="display:block;margin:0 auto;width:120px;height:68px" /></td></tr>
-          <tr><td style="padding:32px 24px 24px"><p style="margin:0;font-size:24px;line-height:1.3;font-weight:700;text-align:center;color:#333333">Your Ticket Transfer From ${safeSenderName} Is Ready To Be Accepted!</p></td></tr>
+          <tr><td style="padding:32px 24px 24px"><p style="margin:0;font-size:24px;line-height:1.3;font-weight:700;text-align:center;color:#333333;overflow-wrap:anywhere">Your Ticket Transfer From ${safeSenderName} Is Ready To Be Accepted!</p></td></tr>
           <tr><td style="padding:0 28px 32px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>
               ${stepIconCell(TM_RECEIVED_ICON, 'Received')}${stepConnector}${stepIconCell(TM_ACCEPTED_ICON, 'Accepted')}${stepConnector}${stepIconCell(TM_COMPLETE_ICON, 'Complete')}
@@ -110,13 +111,20 @@ export function createTicketMasterTransferEmail({
           <tr><td style="overflow:hidden;background:#004CE0;padding:14px 0;color:#FFFFFF;white-space:nowrap">
             <p style="margin:0;text-align:center;font-size:13px;line-height:1.4;font-weight:700;letter-spacing:2px;color:#FFFFFF">TICKETMASTER&nbsp;&nbsp; · &nbsp;&nbsp;TICKETMASTER&nbsp;&nbsp; · &nbsp;&nbsp;TICKETMASTER&nbsp;&nbsp; · &nbsp;&nbsp;TICKETMASTER&nbsp;&nbsp; · &nbsp;&nbsp;TICKETMASTER</p>
           </td></tr>
-          <tr><td style="background:#004CE0;padding:32px 24px 36px;color:#FFFFFF;text-align:left">
-            <p style="margin:0 0 18px;font-size:15px;line-height:1.3;font-weight:700;color:#FFFFFF">LET&#39;S CONNECT</p>
-            <p style="margin:0 0 32px;font-size:14px;line-height:1.6;font-weight:700;color:#FFFFFF"><a href="https://www.facebook.com/ticketmaster" style="color:#FFFFFF;text-decoration:none">Facebook</a>&nbsp;&nbsp;&nbsp;<a href="https://x.com/ticketmaster" style="color:#FFFFFF;text-decoration:none">X</a>&nbsp;&nbsp;&nbsp;<a href="https://blog.ticketmaster.com" style="color:#FFFFFF;text-decoration:none">Blog</a>&nbsp;&nbsp;&nbsp;<a href="https://www.youtube.com/@ticketmaster" style="color:#FFFFFF;text-decoration:none">YouTube</a>&nbsp;&nbsp;&nbsp;<a href="https://www.instagram.com/ticketmaster" style="color:#FFFFFF;text-decoration:none">Instagram</a>&nbsp;&nbsp;&nbsp;<a href="https://www.tiktok.com/@ticketmaster" style="color:#FFFFFF;text-decoration:none">TikTok</a></p>
-            <p style="margin:0 0 32px;font-size:14px;line-height:1.5;font-weight:700;color:#FFFFFF">NEED HELP? <a href="https://help.ticketmaster.com" style="color:#FFFFFF;text-decoration:underline">Contact our Fan Support Team</a></p>
+          <tr><td style="background:#004CE0;padding:36px 6.5% 24px;color:#FFFFFF;text-align:left">
+            <p style="margin:0 0 32px;font-size:20px;line-height:1.4;font-weight:700;color:#FFFFFF">LET&#39;S CONNECT</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 48px"><tr>
+              <td style="padding-right:24px"><a href="https://www.facebook.com/ticketmaster" aria-label="Facebook"><img src="https://cdn.simpleicons.org/facebook/FFFFFF" width="32" height="32" alt="Facebook" style="display:block;width:32px;height:32px" /></a></td>
+              <td style="padding-right:24px"><a href="https://x.com/ticketmaster" aria-label="X"><img src="https://cdn.simpleicons.org/x/FFFFFF" width="32" height="32" alt="X" style="display:block;width:32px;height:32px" /></a></td>
+              <td style="padding-right:24px"><a href="https://blog.ticketmaster.com" aria-label="Ticketmaster Blog"><span style="display:block;width:32px;height:32px;border-radius:3px;background:#FFFFFF;color:#004CE0;text-align:center;font-size:9px;line-height:32px;font-weight:700">BLOG</span></a></td>
+              <td style="padding-right:24px"><a href="https://www.youtube.com/@ticketmaster" aria-label="YouTube"><img src="https://cdn.simpleicons.org/youtube/FFFFFF" width="32" height="32" alt="YouTube" style="display:block;width:32px;height:32px" /></a></td>
+              <td style="padding-right:24px"><a href="https://www.instagram.com/ticketmaster" aria-label="Instagram"><img src="https://cdn.simpleicons.org/instagram/FFFFFF" width="32" height="32" alt="Instagram" style="display:block;width:32px;height:32px" /></a></td>
+              <td><a href="https://www.tiktok.com/@ticketmaster" aria-label="TikTok"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" width="32" height="32" alt="TikTok" style="display:block;width:32px;height:32px" /></a></td>
+            </tr></table>
+            <p style="margin:0 0 80px;font-size:19px;line-height:1.45;font-weight:700;color:#FFFFFF">NEED HELP? <a href="https://help.ticketmaster.com" style="color:#FFFFFF;text-decoration:underline">Contact our Fan Support Team</a></p>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="1" bgcolor="#7FA3F2" style="height:1px;line-height:1px;font-size:1px">&nbsp;</td></tr></table>
-            <p style="margin:24px 0 24px;font-size:15px;line-height:1.3;font-weight:700;color:#FFFFFF">Ticketmaster</p>
-            <p style="margin:0;font-size:14px;line-height:1.5;color:#FFFFFF">&copy; 2026 Ticketmaster. All rights reserved.</p>
+            <p style="margin:26px 0 56px;font-size:20px;line-height:1.4;font-weight:700;color:#FFFFFF">Ticketmaster</p>
+            <p style="margin:0;font-size:19px;line-height:1.5;color:#FFFFFF">&copy; 2026 Ticketmaster. All rights reserved.</p>
           </td></tr>
         </table>
       </td></tr>
