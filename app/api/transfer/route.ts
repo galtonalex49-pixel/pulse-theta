@@ -54,7 +54,7 @@ export async function POST(request: Request) {
           }),
         }
       : {
-          fromName: 'Ticket eTransfer®',
+          fromName: 'Tıcketmaster',
           subject: `You received tickets from ${senderName}`,
           html: createTransferEmail({ senderName, recipientName, eventName, eventDate, venue, seats, eventUrl, bannerImage, ticketQuantity }),
         }

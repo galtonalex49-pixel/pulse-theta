@@ -3,6 +3,9 @@
 import { useState } from 'react'
 import {
   ArrowRight,
+  Check,
+  LoaderCircle,
+  Send,
   Bell,
   ChevronRight,
   CircleHelp,
@@ -109,6 +112,29 @@ export function AccountTab() {
   const [notifications, setNotifications] = useState(true)
   const [securityOpen, setSecurityOpen] = useState(false)
   const [previewTemplate, setPreviewTemplate] = useState<TransferTemplate | null>(null)
+  const [sendingTemplate, setSendingTemplate] = useState<TransferTemplate | null>(null)
+  const [testSendResults, setTestSendResults] = useState<Partial<Record<TransferTemplate, { status: 'success' | 'error'; message: string }>>>({})
+
+  async function sendTestEmail(template: TransferTemplate) {
+    if (sendingTemplate) return
+    setSendingTemplate(template)
+    setTestSendResults((current) => ({ ...current, [template]: undefined }))
+
+    try {
+      const response = await fetch('/api/email-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ template }),
+      })
+      const result = await response.json().catch(() => null) as { error?: string } | null
+      if (!response.ok) throw new Error(result?.error || 'The test email could not be sent.')
+      setTestSendResults((current) => ({ ...current, [template]: { status: 'success', message: 'Test email sent to the configured inbox.' } }))
+    } catch (error) {
+      setTestSendResults((current) => ({ ...current, [template]: { status: 'error', message: error instanceof Error ? error.message : 'The test email could not be sent.' } }))
+    } finally {
+      setSendingTemplate(null)
+    }
+  }
 
   if (accountPage === 'edit') return <AdminDashboard onBack={() => setAccountPage('main')} />
 
@@ -201,6 +227,29 @@ export function AccountTab() {
                     >
                       {previewTemplate === option.id ? 'Hide preview' : 'Show preview'}
                     </button>
+                  </div>
+                  <div className="border-t border-[#2f2f36] px-3 py-3">
+                    <button
+                      type="button"
+                      onClick={() => sendTestEmail(option.id)}
+                      disabled={sendingTemplate !== null}
+                      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-tm-blue px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {sendingTemplate === option.id ? (
+                        <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
+                      ) : testSendResults[option.id]?.status === 'success' ? (
+                        <Check size={16} aria-hidden="true" />
+                      ) : (
+                        <Send size={16} aria-hidden="true" />
+                      )}
+                      {sendingTemplate === option.id ? 'Sending…' : testSendResults[option.id]?.status === 'success' ? 'Send another test' : 'Send live test email'}
+                    </button>
+                    <p
+                      aria-live="polite"
+                      className={`mt-2 min-h-4 text-xs leading-5 ${testSendResults[option.id]?.status === 'error' ? 'text-red-300' : 'text-[#9e9ea8]'}`}
+                    >
+                      {testSendResults[option.id]?.message ?? 'Sends only to the configured test inbox.'}
+                    </p>
                   </div>
                   {previewTemplate === option.id && (
                     <div id={`${option.id}-transfer-preview`}>
