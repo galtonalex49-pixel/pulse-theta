@@ -105,7 +105,7 @@ function ToggleRow({
 }
 
 export function AccountTab() {
-  const { accountPage, setAccountPage, setTab, setLocationSheetOpen, defaultTransferTemplate, setDefaultTransferTemplate } =
+  const { accountPage, setAccountPage, setTab, goBack, setLocationSheetOpen, defaultTransferTemplate, setDefaultTransferTemplate } =
     useApp()
   const { t } = useTranslation()
   const [locationContent, setLocationContent] = useState(false)
@@ -152,7 +152,7 @@ export function AccountTab() {
     }
   }
 
-  if (accountPage === 'edit') return <AdminDashboard onBack={() => setAccountPage('main')} />
+  if (accountPage === 'edit') return <AdminDashboard onBack={goBack} />
 
   return (
     <div className="compact-screen mx-auto h-full w-full max-w-[430px] overflow-x-hidden overflow-y-auto px-4 pb-20 pt-[max(env(safe-area-inset-top),12px)]">

@@ -30,6 +30,23 @@ const fetchEvents = async (url: string): Promise<{ events: TMEvent[] }> => {
   }
 }
 
+function formatEventDateTime(value: string | null): string {
+  if (!value) return 'Date and time to be announced'
+  const [date, time] = value.split('T')
+  const [year, month, day] = date.split('-').map(Number)
+  const [hour = 0, minute = 0] = (time ?? '').split(':').map(Number)
+  if (![year, month, day].every(Number.isFinite)) return value.replace('T', ' · ')
+
+  const dateLabel = new Intl.DateTimeFormat(undefined, {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, day)))
+  const timeLabel = time
+    ? new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
+        .format(new Date(Date.UTC(2020, 0, 1, hour, minute)))
+    : 'Time TBA'
+  return `${dateLabel} · ${timeLabel} local`
+}
+
 const UNDO_WINDOW_MS = 8000
 
 const inputCls =
@@ -207,7 +224,7 @@ function TicketmasterSearch({ onPick }: { onPick: (e: TMEvent) => void }) {
   }, [query])
 
   const { data, isLoading } = useSWR(
-    debounced.length >= 2 ? `/api/ticketmaster?keyword=${encodeURIComponent(debounced)}&size=20&includeTBA=yes&includeTBD=yes` : null,
+    debounced.length >= 2 ? `/api/ticketmaster?keyword=${encodeURIComponent(debounced)}&size=200&sort=date,asc&includeTBA=yes&includeTBD=yes` : null,
     fetchEvents,
     { revalidateOnFocus: false },
   )
@@ -245,14 +262,16 @@ function TicketmasterSearch({ onPick }: { onPick: (e: TMEvent) => void }) {
               >
                 {event.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={event.image} alt="" className="h-14 w-20 shrink-0 rounded-l-md object-cover" />
+                  <img src={event.image} alt="" className="h-20 w-20 shrink-0 rounded-l-md object-cover" />
                 ) : (
-                  <span className="h-14 w-20 shrink-0 rounded-l-md bg-[#2a2a2a]" />
+                  <span className="h-20 w-20 shrink-0 rounded-l-md bg-[#2a2a2a]" />
                 )}
-                <span className="min-w-0 flex-1 py-1.5 pr-3">
+                <span className="min-w-0 flex-1 py-2 pr-3">
                   <span className="type-event-title block truncate text-sm font-extrabold">{event.name}</span>
-                  <span className="block truncate text-xs text-white/60">
-                    {event.dateTime?.slice(0, 10)} • {event.venue}
+                  <span className="mt-0.5 block break-words text-xs leading-4 text-white/75">{formatEventDateTime(event.dateTime)}</span>
+                  <span className="mt-0.5 block break-words text-xs leading-4 text-white/60">{event.venue || 'Venue to be announced'}</span>
+                  <span className="mt-0.5 block break-words text-xs leading-4 text-white/60">
+                    {[event.city, event.state || event.countryCode].filter(Boolean).join(', ') || 'Location to be announced'}
                     {SALE_STATUS_LABELS[event.saleStatus ?? 'onsale'] && (
                       <span className="ml-2 rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                         {SALE_STATUS_LABELS[event.saleStatus ?? 'onsale']}
@@ -271,26 +290,56 @@ function TicketmasterSearch({ onPick }: { onPick: (e: TMEvent) => void }) {
 
 const CUSTOM_OPTION = '__custom__'
 
-const RESERVED_TICKET_TYPES = [
+type SeatMapSection = NonNullable<Ticket['seatMapSections']>[number]
+
+const GENERAL_ADMISSION_FALLBACK: SeatMapSection[] = [
+  { label: 'GA PIT', type: 'general_admission' },
+  { label: 'General Admission (GA)', type: 'general_admission' },
+  { label: 'FLOOR', type: 'general_admission' },
+  { label: 'LAWN', type: 'general_admission' },
+  { label: 'VIP Pit / Early Entry', type: 'general_admission' },
+  { label: 'Standing Room Only (SRO)', type: 'general_admission' },
+]
+
+const makeNumberedSections = (start: number, end: number): SeatMapSection[] =>
+  Array.from({ length: end - start + 1 }, (_, index) => ({ label: String(start + index), type: 'reserved' as const }))
+
+const RESERVED_SEATING_FALLBACK: SeatMapSection[] = [
+  ...makeNumberedSections(1, 16),
+  ...makeNumberedSections(101, 130),
+  ...makeNumberedSections(201, 230),
+]
+
+function getSeatMapSections(ticket: Ticket): SeatMapSection[] {
+  const sections = ticket.seatMapSections ?? []
+  if (sections.length > 0) {
+    return sections.map((section) => ({
+      ...section,
+      type: section.type === 'general_admission' || /\b(GA|GENERAL ADMISSION|STANDING|PIT|LAWN)\b/i.test(section.label) ? 'general_admission' : 'reserved',
+    }))
+  }
+
+  if (/tacoma dome/i.test(ticket.venue)) {
+    return [
+      { label: 'GA PIT', type: 'general_admission' },
+      ...makeNumberedSections(2, 16),
+      ...makeNumberedSections(101, 121),
+      ...makeNumberedSections(202, 225),
+    ]
+  }
+
+  return [...GENERAL_ADMISSION_FALLBACK, ...RESERVED_SEATING_FALLBACK]
+}
+
+const TICKET_OFFERS = [
+  'Artist Presale',
   'General Sale',
   'American Express® Presale',
   'Official Platinum',
-  'Artist Presale',
   'VIP Nation Presale',
   'Spotify Presale',
   'Citi® Cardmember Presale',
   'Verified Resale Ticket',
-]
-
-const GENERAL_ADMISSION_ZONES = [
-  { label: 'General Admission (GA)', zone: 'GA' },
-  { label: 'GA0', zone: 'GA0' },
-  { label: 'FLOOR', zone: 'FLOOR' },
-  { label: 'PIT', zone: 'PIT' },
-  { label: 'DISCO', zone: 'DISCO' },
-  { label: 'LAWN', zone: 'LAWN' },
-  { label: 'VIP Pit / Early Entry', zone: 'VIP' },
-  { label: 'Standing Room Only (SRO)', zone: 'SRO' },
 ]
 
 const TICKET_FORMATS = [
@@ -298,22 +347,12 @@ const TICKET_FORMATS = [
   { id: 'general_admission', title: 'General Admission', subtitle: 'Floor · Pit · GA · VIP' },
 ] as const
 
-function SelectField({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  children: React.ReactNode
-}) {
+function SelectField({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: React.ReactNode }) {
   return (
     <label className="block min-w-0">
       <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">{label}</span>
       <span className="relative block">
-        <select value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} appearance-none pr-10`}>
+        <select value={value} onChange={(event) => onChange(event.target.value)} className={`${inputCls} appearance-none pr-10`}>
           {children}
         </select>
         <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/60" />
@@ -324,102 +363,76 @@ function SelectField({
 
 function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: (patch: Partial<Ticket>) => void }) {
   const labelId = useId()
+  const [sectionSearch, setSectionSearch] = useState('')
   const format = ticket.ticketFormat ?? 'reserved'
-  const zone = ticket.seats[0]?.section ?? ''
-  const zoneOption = GENERAL_ADMISSION_ZONES.find((option) => option.zone === zone)
-  const reservedValue = ticket.ticketTypeOverride ? CUSTOM_OPTION : ticket.purchaseType
-  const setZone = (value: string) => onChange({ seats: ticket.seats.map((seat) => ({ ...seat, section: value })) })
+  const [openFormat, setOpenFormat] = useState<string | null>(format)
+  const section = ticket.seats[0]?.section ?? ''
+  const mapSections = getSeatMapSections(ticket)
+  const isGA = format === 'general_admission'
+  const options = mapSections.filter((item) => isGA ? item.type === 'general_admission' : item.type !== 'general_admission')
+  const filteredOptions = options.filter((item) => item.label.toLowerCase().includes(sectionSearch.trim().toLowerCase()))
+  const isKnownOffer = TICKET_OFFERS.includes(ticket.purchaseType)
+  const setSection = (value: string) => onChange({ seats: ticket.seats.map((seat) => ({ ...seat, section: value })) })
+  const selectedSectionIsListed = options.some((item) => item.label === section)
 
   return (
-    <div className="space-y-3">
-      <span id={labelId} className="block text-xs font-bold uppercase tracking-wider text-white/55">Ticket format</span>
-      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-2 gap-3">
-        {TICKET_FORMATS.map((option) => {
-          const active = format === option.id
-          return (
-            <button
-              key={option.id}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => onChange({ ticketFormat: option.id })}
-              className={`relative flex min-h-[104px] flex-col items-start justify-between gap-3 rounded-xl border-2 p-3 pr-11 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tm-blue-light ${
-                active ? 'border-tm-blue bg-tm-blue/15' : 'border-white/15 bg-[#1a1a1a] hover:border-white/35'
-              }`}
-            >
-              <span
-                className={`rounded-md bg-tm-blue px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white ${active ? '' : 'invisible'}`}
-              >
-                PICKED
-              </span>
-              <span className="block">
-                <span className="block text-base font-extrabold leading-tight text-white">{option.title}</span>
-                <span className="mt-1 block text-xs leading-snug text-white/60">{option.subtitle}</span>
-              </span>
-              {active && (
-                <span className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-tm-blue text-white">
-                  <Check size={16} strokeWidth={3} aria-hidden="true" />
-                </span>
-              )}
-            </button>
-          )
-        })}
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <SelectField
+          label="Ticket Offer / Sale Type"
+          value={isKnownOffer ? ticket.purchaseType : CUSTOM_OPTION}
+          onChange={(value) => onChange({ purchaseType: value === CUSTOM_OPTION ? '' : value })}
+        >
+          {TICKET_OFFERS.map((offer) => <option key={offer} value={offer}>{offer}{offer === 'Artist Presale' ? ' (Default)' : ''}</option>)}
+          <option value={CUSTOM_OPTION}>Custom (Manual Input)</option>
+        </SelectField>
+        {!isKnownOffer && (
+          <Field label="Custom offer / presale label" value={ticket.purchaseType} placeholder="Enter offer or presale name" onChange={(value) => onChange({ purchaseType: value })} />
+        )}
       </div>
 
-      {format === 'reserved' ? (
-        <div className="space-y-3">
-          <SelectField
-            label="Ticket type"
-            value={reservedValue}
-            onChange={(value) =>
-              value === CUSTOM_OPTION
-                ? onChange({ ticketTypeOverride: ticket.purchaseType })
-                : onChange({ purchaseType: value, ticketTypeOverride: '' })
-            }
-          >
-            {RESERVED_TICKET_TYPES.map((type) => (
-              <option key={type} value={type}>{type}</option>
-            ))}
-            <option value={CUSTOM_OPTION}>Custom (Manual Input)</option>
-          </SelectField>
-          <Field
-            label="Manual ticket title"
-            value={ticket.ticketTypeOverride ?? ''}
-            placeholder="Or type custom ticket title (e.g., Amex Presale Tickets® Aisle Seating)..."
-            onChange={(v) => onChange({ ticketTypeOverride: v })}
-          />
+      <div className="space-y-3">
+        <span id={labelId} className="block text-xs font-bold uppercase tracking-wider text-white/55">Ticket format</span>
+        <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-2 gap-3">
+          {TICKET_FORMATS.map((option) => {
+            const active = format === option.id
+            return (
+              <button key={option.id} type="button" role="radio" aria-checked={active} aria-expanded={openFormat === option.id} aria-controls={`${labelId}-${option.id}-options`} onClick={() => {
+                if (active) {
+                  setOpenFormat((current) => current === option.id ? null : option.id)
+                  return
+                }
+                onChange({ ticketFormat: option.id })
+                setOpenFormat(option.id)
+              }}
+                className={`relative flex min-h-[104px] flex-col items-start justify-between gap-3 rounded-xl border-2 p-3 pr-11 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tm-blue-light ${active ? 'border-tm-blue bg-tm-blue/15' : 'border-white/15 bg-[#1a1a1a] hover:border-white/35'}`}>
+                <span className={`rounded-md bg-tm-blue px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white ${active ? '' : 'invisible'}`}>PICKED</span>
+                <span className="block"><span className="block text-base font-extrabold leading-tight text-white">{option.title}</span><span className="mt-1 block text-xs leading-snug text-white/60">{option.subtitle}</span></span>
+                {active && <span className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-tm-blue text-white"><Check size={16} strokeWidth={3} aria-hidden="true" /></span>}
+              </button>
+            )
+          })}
         </div>
-      ) : (
-        <div className="space-y-3">
-          <SelectField
-            label="Section / zone"
-            value={zoneOption?.zone ?? CUSTOM_OPTION}
-            onChange={(value) => setZone(value === CUSTOM_OPTION ? '' : value)}
-          >
-            {GENERAL_ADMISSION_ZONES.map((option) => (
-              <option key={option.zone} value={option.zone}>{option.label}</option>
-            ))}
-            <option value={CUSTOM_OPTION}>Custom (Manual Input)</option>
-          </SelectField>
-          <Field
-            label="Manual section / zone code"
-            value={zone}
-            placeholder="e.g. GA0, FLOOR, PIT, DISCO, VIP"
-            onChange={setZone}
-          />
-          <Field
-            label="Ticket header / tier title"
-            value={ticket.ticketTypeOverride ?? ''}
-            placeholder="e.g. General Sale or Amex Presale Tickets® GA EARLY ENTRY EXPERIENCE"
-            onChange={(v) => onChange({ ticketTypeOverride: v })}
-          />
-          <Field
-            label="Right badge text"
-            value={ticket.badgeText ?? 'GENERAL ADMISSION'}
-            onChange={(v) => onChange({ badgeText: v })}
-          />
+
+        <div id={`${labelId}-${format}-options`} hidden={openFormat !== format} className="space-y-2">
+          <span className="block text-xs font-bold uppercase tracking-wider text-white/55">{isGA ? 'General admission area' : 'Section'}</span>
+          <>
+              {options.length > 0 && <label className="relative block">
+                <Search size={17} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-white/45" />
+                <input type="search" value={sectionSearch} onChange={(event) => setSectionSearch(event.target.value)} placeholder={`Search ${isGA ? 'areas' : 'sections'}…`} className={`${inputCls} pl-10`} />
+              </label>}
+              <div role="listbox" aria-label={isGA ? 'Available admission areas' : 'Available seating sections'} className="grid max-h-52 grid-cols-3 gap-2 overflow-y-auto rounded-md border border-white/10 bg-[#111] p-2 sm:grid-cols-4">
+                {filteredOptions.map((item) => (
+                  <button key={item.label} type="button" role="option" aria-selected={section === item.label} onClick={() => setSection(item.label)} className={`min-h-10 rounded-md border px-2 text-sm font-bold ${section === item.label ? 'border-tm-blue bg-tm-blue/20 text-white' : 'border-white/10 bg-[#1a1a1a] text-white/75 hover:border-white/30'}`}>
+                    {item.label}
+                  </button>
+                ))}
+                <button type="button" role="option" aria-selected={!selectedSectionIsListed} onClick={() => setSection('')} className={`col-span-full min-h-10 rounded-md border border-dashed px-3 text-sm font-bold ${!selectedSectionIsListed ? 'border-tm-blue bg-tm-blue/20 text-white' : 'border-white/20 text-white/75 hover:border-white/40'}`}>Custom (Manual Input)</button>
+              </div>
+          </>
+          {(options.length === 0 || !selectedSectionIsListed) && <Field label={isGA ? 'Manual area / zone name' : 'Manual section name'} value={section} placeholder={isGA ? 'e.g. FLOOR STANDING ROOM ONLY' : 'e.g. 101, Club 3'} onChange={setSection} />}
         </div>
-      )}
+      </div>
     </div>
   )
 }
@@ -503,6 +516,7 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
       lat: event.lat ?? ticket.lat,
       lng: event.lng ?? ticket.lng,
       seatMapUrl: event.seatMapUrl ?? undefined,
+      seatMapSections: event.seatMapSections ?? [],
     })
   }
 
@@ -655,20 +669,13 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
             <Field label="Disclaimer heading" value={ticket.receipt?.disclaimerTitle ?? 'This is not a ticket'} onChange={(v) => patchReceipt({ disclaimerTitle: v })} />
             <Field label="Disclaimer text" value={ticket.receipt?.disclaimerBody ?? 'Please be aware, this page cannot be used for entry to an event'} onChange={(v) => patchReceipt({ disclaimerBody: v })} />
           </fieldset>
-          <div className="grid grid-cols-[110px_1fr] gap-3">
-            <NumberField
-              label="Quantity"
-              value={ticket.seats.length}
-              min={0}
-              max={50}
-              onCommit={(q) => patch({ quantity: q, seats: resizeSeats(ticket.seats, q) })}
-            />
-            <Field
-              label="Purchase type badge"
-              value={ticket.purchaseType}
-              onChange={(v) => patch({ purchaseType: v })}
-            />
-          </div>
+          <NumberField
+            label="Quantity"
+            value={ticket.seats.length}
+            min={0}
+            max={50}
+            onCommit={(q) => patch({ quantity: q, seats: resizeSeats(ticket.seats, q) })}
+          />
 
           <div className="space-y-3">
             {ticket.seats.map((seat, i) => (

@@ -21,6 +21,7 @@ export interface TMEvent {
   venueLocation?: string
   saleStatus?: string
   seatMapUrl?: string | null
+  seatMapSections?: Array<{ label: string; type?: 'reserved' | 'general_admission' }>
 }
 
 export interface Seat {
@@ -63,6 +64,7 @@ export interface Ticket {
   policyNotice?: string
   venueLocation?: string
   seatMapUrl?: string
+  seatMapSections?: Array<{ label: string; type?: 'reserved' | 'general_admission' }>
   ticketTypeOverride?: string
   ticketFormat?: 'reserved' | 'general_admission'
   badgeText?: string
