@@ -10,6 +10,78 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-Thin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-ExtraLight.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-Light.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-Medium.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-SemiBold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-Bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-ExtraBold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-Black.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -584,38 +656,45 @@ html.light .event-detail-screen .fixed.bottom-\[14px\] {
   background-color: #ffffff;
 }
 
-.event-detail-screen,
-.event-detail-screen * {
+html:not([data-font-family='poppins']) .event-detail-screen,
+html:not([data-font-family='poppins']) .event-detail-screen * {
   font-weight: 700 !important;
   -webkit-text-stroke: 0.1px currentColor;
 }
 
-.event-detail-screen .type-event-title {
+html:not([data-font-family='poppins']) .event-detail-screen .type-event-title {
   font-weight: 900 !important;
   -webkit-text-stroke: 0.35px currentColor;
 }
 
-.event-detail-screen .ticket-event-date,
-.event-detail-screen .ticket-event-count,
-.event-detail-screen .event-ticket-cta,
-.event-detail-screen [role='tab'],
-.event-detail-screen .ticket-info-type {
+html:not([data-font-family='poppins']) .event-detail-screen .ticket-event-date,
+html:not([data-font-family='poppins']) .event-detail-screen .ticket-event-count,
+html:not([data-font-family='poppins']) .event-detail-screen .event-ticket-cta,
+html:not([data-font-family='poppins']) .event-detail-screen [role='tab'],
+html:not([data-font-family='poppins']) .event-detail-screen .ticket-info-type {
   font-weight: 800 !important;
 }
 
-.event-detail-screen .ticket-venue-label,
-.event-detail-screen .ticket-help-button,
-.event-detail-screen .ticket-order-quantity {
+html:not([data-font-family='poppins']) .event-detail-screen .ticket-venue-label,
+html:not([data-font-family='poppins']) .event-detail-screen .ticket-help-button,
+html:not([data-font-family='poppins']) .event-detail-screen .ticket-order-quantity {
   font-weight: 700 !important;
 }
 
-.event-detail-screen .ticket-order-number,
-.event-detail-screen .ticket-info-value {
+html:not([data-font-family='poppins']) .event-detail-screen .ticket-order-number,
+html:not([data-font-family='poppins']) .event-detail-screen .ticket-info-value {
   font-weight: 900 !important;
 }
 
-.event-detail-screen .ticket-info-label {
+html:not([data-font-family='poppins']) .event-detail-screen .ticket-info-label {
   font-weight: 800 !important;
+}
+
+html[data-font-family='poppins'] *,
+html[data-font-family='poppins'] *::before,
+html[data-font-family='poppins'] *::after {
+  font-family: 'Poppins', sans-serif !important;
+  font-synthesis: none;
 }
 
 .event-detail-screen .ticket-info-divider {
