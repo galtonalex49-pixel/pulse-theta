@@ -30,6 +30,23 @@ const fetchEvents = async (url: string): Promise<{ events: TMEvent[] }> => {
   }
 }
 
+function formatEventDateTime(value: string | null): string {
+  if (!value) return 'Date and time to be announced'
+  const [date, time] = value.split('T')
+  const [year, month, day] = date.split('-').map(Number)
+  const [hour = 0, minute = 0] = (time ?? '').split(':').map(Number)
+  if (![year, month, day].every(Number.isFinite)) return value.replace('T', ' · ')
+
+  const dateLabel = new Intl.DateTimeFormat(undefined, {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, day)))
+  const timeLabel = time
+    ? new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
+        .format(new Date(Date.UTC(2020, 0, 1, hour, minute)))
+    : 'Time TBA'
+  return `${dateLabel} · ${timeLabel} local`
+}
+
 const UNDO_WINDOW_MS = 8000
 
 const inputCls =
@@ -207,7 +224,7 @@ function TicketmasterSearch({ onPick }: { onPick: (e: TMEvent) => void }) {
   }, [query])
 
   const { data, isLoading } = useSWR(
-    debounced.length >= 2 ? `/api/ticketmaster?keyword=${encodeURIComponent(debounced)}&size=20&includeTBA=yes&includeTBD=yes` : null,
+    debounced.length >= 2 ? `/api/ticketmaster?keyword=${encodeURIComponent(debounced)}&size=200&sort=date,asc&includeTBA=yes&includeTBD=yes` : null,
     fetchEvents,
     { revalidateOnFocus: false },
   )
@@ -245,14 +262,16 @@ function TicketmasterSearch({ onPick }: { onPick: (e: TMEvent) => void }) {
               >
                 {event.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={event.image} alt="" className="h-14 w-20 shrink-0 rounded-l-md object-cover" />
+                  <img src={event.image} alt="" className="h-20 w-20 shrink-0 rounded-l-md object-cover" />
                 ) : (
-                  <span className="h-14 w-20 shrink-0 rounded-l-md bg-[#2a2a2a]" />
+                  <span className="h-20 w-20 shrink-0 rounded-l-md bg-[#2a2a2a]" />
                 )}
-                <span className="min-w-0 flex-1 py-1.5 pr-3">
+                <span className="min-w-0 flex-1 py-2 pr-3">
                   <span className="type-event-title block truncate text-sm font-extrabold">{event.name}</span>
-                  <span className="block truncate text-xs text-white/60">
-                    {event.dateTime?.slice(0, 10)} • {event.venue}
+                  <span className="mt-0.5 block break-words text-xs leading-4 text-white/75">{formatEventDateTime(event.dateTime)}</span>
+                  <span className="mt-0.5 block break-words text-xs leading-4 text-white/60">{event.venue || 'Venue to be announced'}</span>
+                  <span className="mt-0.5 block break-words text-xs leading-4 text-white/60">
+                    {[event.city, event.state || event.countryCode].filter(Boolean).join(', ') || 'Location to be announced'}
                     {SALE_STATUS_LABELS[event.saleStatus ?? 'onsale'] && (
                       <span className="ml-2 rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                         {SALE_STATUS_LABELS[event.saleStatus ?? 'onsale']}

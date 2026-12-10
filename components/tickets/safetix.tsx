@@ -94,11 +94,17 @@ function SeatSlide({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][num
         </div>
         <div className="px-3 pb-3 pt-3">
           <hr className="mx-auto mb-3 w-[90%] border-white/30" />
-          <dl className={`grid gap-3 px-1 ${(ticket.ticketFormat ?? 'reserved') === 'reserved' ? 'grid-cols-3' : 'grid-cols-1'}`}>
+          <dl className={`grid gap-3 px-1 ${(ticket.ticketFormat ?? 'reserved') === 'reserved' ? 'grid-cols-3' : 'grid-cols-2 items-center'}`}>
             <div className="min-w-0">
               <dt className="text-[9px] font-bold uppercase leading-3 tracking-[0.12em] text-white/60">{t('section')}</dt>
               <dd className="mt-1 truncate text-[22px] font-extrabold leading-7">{seat.section}</dd>
             </div>
+            {(ticket.ticketFormat ?? 'reserved') === 'general_admission' && (
+              <div className="text-right">
+                <dt className="sr-only">Admission type</dt>
+                <dd className="text-[13px] font-extrabold uppercase leading-5 tracking-wide">GENERAL ADMISSION</dd>
+              </div>
+            )}
             {(ticket.ticketFormat ?? 'reserved') === 'reserved' && (
               <>
                 <div className="min-w-0">

@@ -64,10 +64,12 @@ function normalize(e: any): TMEvent {
 
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams
+  const requestedSize = Number(sp.get('size') ?? 50)
   const params = new URLSearchParams({
     apikey: API_KEY,
-    size: sp.get('size') ?? '50',
-    sort: sp.get('sort') ?? 'relevance,desc',
+    size: String(Number.isFinite(requestedSize) ? Math.min(200, Math.max(1, Math.floor(requestedSize))) : 50),
+    sort: sp.get('sort') ?? 'date,asc',
+    page: '0',
   })
   for (const key of ['city', 'countryCode', 'keyword', 'includeTBA', 'includeTBD']) {
     const value = sp.get(key)
@@ -77,12 +79,31 @@ export async function GET(request: NextRequest) {
   try {
     // Ticketmaster responses can exceed Next.js' 2 MB data-cache limit.
     // The client already caches requests with SWR, so avoid server-side caching here.
-    const res = await fetch(`${ENDPOINT}?${params.toString()}`, { cache: 'no-store' })
-    if (!res.ok) {
-      return NextResponse.json({ events: [], error: `Ticketmaster responded with ${res.status}` }, { status: 200 })
+    const firstResponse = await fetch(`${ENDPOINT}?${params.toString()}`, { cache: 'no-store' })
+    if (!firstResponse.ok) {
+      return NextResponse.json({ events: [], error: `Ticketmaster responded with ${firstResponse.status}` }, { status: 200 })
     }
-    const json = await res.json()
-    const events: TMEvent[] = (json._embedded?.events ?? []).map(normalize)
+
+    const firstPage = await firstResponse.json()
+    const rawEvents = [...(firstPage._embedded?.events ?? [])]
+    const totalPages = Math.max(1, Number(firstPage.page?.totalPages) || 1)
+
+    for (let page = 1; page < totalPages; page += 1) {
+      const pageParams = new URLSearchParams(params)
+      pageParams.set('page', String(page))
+      const pageResponse = await fetch(`${ENDPOINT}?${pageParams.toString()}`, { cache: 'no-store' })
+      if (!pageResponse.ok) break
+      const pagePayload = await pageResponse.json()
+      rawEvents.push(...(pagePayload._embedded?.events ?? []))
+    }
+
+    const events: TMEvent[] = rawEvents
+      .map(normalize)
+      .sort((a, b) => {
+        if (!a.dateTime) return b.dateTime ? 1 : 0
+        if (!b.dateTime) return -1
+        return a.dateTime.localeCompare(b.dateTime)
+      })
     return NextResponse.json({ events })
   } catch {
     return NextResponse.json({ events: [], error: 'Unable to reach Ticketmaster' }, { status: 200 })
