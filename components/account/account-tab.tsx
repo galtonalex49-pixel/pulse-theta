@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   Check,
   LoaderCircle,
   Send,
-  Bell,
+  Type,
   ChevronRight,
   CircleHelp,
   CreditCard,
@@ -109,7 +109,23 @@ export function AccountTab() {
     useApp()
   const { t } = useTranslation()
   const [locationContent, setLocationContent] = useState(false)
-  const [notifications, setNotifications] = useState(true)
+  const [poppinsFont, setPoppinsFont] = useState(false)
+
+  useEffect(() => {
+    setPoppinsFont(document.documentElement.dataset.fontFamily === 'poppins')
+  }, [])
+
+  function switchFontFamily(enabled: boolean) {
+    const nextFontFamily = enabled ? 'poppins' : 'averta'
+    setPoppinsFont(enabled)
+    document.documentElement.dataset.fontFamily = enabled ? 'poppins' : ''
+    try {
+      localStorage.setItem('ticketmaster-font-family', nextFontFamily)
+    } catch {
+      // Keep the current page preference if device storage is unavailable.
+    }
+    window.location.assign('/')
+  }
   const [securityOpen, setSecurityOpen] = useState(false)
   const [previewTemplate, setPreviewTemplate] = useState<TransferTemplate | null>(null)
   const [sendingTemplate, setSendingTemplate] = useState<TransferTemplate | null>(null)
@@ -174,10 +190,10 @@ export function AccountTab() {
           onChange={setLocationContent}
         />
         <ToggleRow
-          icon={<Bell size={20} strokeWidth={1.6} />}
-          label={t('notifications')}
-          checked={notifications}
-          onChange={setNotifications}
+          icon={<Type size={20} strokeWidth={1.6} />}
+          label="Poppins font"
+          checked={poppinsFont}
+          onChange={switchFontFamily}
         />
       </div>
 
