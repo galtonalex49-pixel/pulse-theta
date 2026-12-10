@@ -365,6 +365,7 @@ function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: 
   const labelId = useId()
   const [sectionSearch, setSectionSearch] = useState('')
   const format = ticket.ticketFormat ?? 'reserved'
+  const [openFormat, setOpenFormat] = useState<string | null>(format)
   const section = ticket.seats[0]?.section ?? ''
   const mapSections = getSeatMapSections(ticket)
   const isGA = format === 'general_admission'
@@ -396,7 +397,14 @@ function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: 
           {TICKET_FORMATS.map((option) => {
             const active = format === option.id
             return (
-              <button key={option.id} type="button" role="radio" aria-checked={active} onClick={() => onChange({ ticketFormat: option.id })}
+              <button key={option.id} type="button" role="radio" aria-checked={active} aria-expanded={openFormat === option.id} aria-controls={`${labelId}-${option.id}-options`} onClick={() => {
+                if (active) {
+                  setOpenFormat((current) => current === option.id ? null : option.id)
+                  return
+                }
+                onChange({ ticketFormat: option.id })
+                setOpenFormat(option.id)
+              }}
                 className={`relative flex min-h-[104px] flex-col items-start justify-between gap-3 rounded-xl border-2 p-3 pr-11 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tm-blue-light ${active ? 'border-tm-blue bg-tm-blue/15' : 'border-white/15 bg-[#1a1a1a] hover:border-white/35'}`}>
                 <span className={`rounded-md bg-tm-blue px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white ${active ? '' : 'invisible'}`}>PICKED</span>
                 <span className="block"><span className="block text-base font-extrabold leading-tight text-white">{option.title}</span><span className="mt-1 block text-xs leading-snug text-white/60">{option.subtitle}</span></span>
@@ -406,7 +414,7 @@ function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: 
           })}
         </div>
 
-        <div className="space-y-2">
+        <div id={`${labelId}-${format}-options`} hidden={openFormat !== format} className="space-y-2">
           <span className="block text-xs font-bold uppercase tracking-wider text-white/55">{isGA ? 'General admission area' : 'Section'}</span>
           <>
               {options.length > 0 && <label className="relative block">

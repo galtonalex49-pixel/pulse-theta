@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { City, Seat, TMEvent, TabId, Ticket, TicketView, TransferTemplate } from './types'
 import { DEFAULT_CITY, DEFAULT_RECENT } from './locations'
 import { generateOrderNumber, uid } from './format'
@@ -111,9 +111,16 @@ interface Profile {
   pastEventsToShow: number
 }
 
+type AppScreen = {
+  tab: TabId
+  ticketView: { view: TicketView; id: string | null }
+  accountPage: 'main' | 'edit'
+}
+
 interface AppState {
   tab: TabId
   setTab: (tab: TabId) => void
+  goBack: () => void
 
   location: City
   recentLocations: City[]
@@ -170,6 +177,11 @@ export function useNow(intervalMs = 30000) {
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const currentScreenRef = useRef<AppScreen>({
+    tab: 'home',
+    ticketView: { view: 'landing', id: null },
+    accountPage: 'main',
+  })
   const [tab, setTabState] = useState<TabId>('home')
   const [location, setLocation] = useState<City>(DEFAULT_CITY)
   const [recentLocations, setRecentLocations] = useState<City[]>(DEFAULT_RECENT)
@@ -193,9 +205,56 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     initials: 'LB',
     pastEventsToShow: 10,
   })
-  const [accountPage, setAccountPage] = useState<'main' | 'edit'>('main')
+  const [accountPage, setAccountPageState] = useState<'main' | 'edit'>('main')
   const [storageReady, setStorageReady] = useState(false)
   const [defaultTransferTemplate, setDefaultTransferTemplate] = useState<TransferTemplate>('b')
+
+  const applyScreen = useCallback((screen: AppScreen) => {
+    currentScreenRef.current = screen
+    setTabState(screen.tab)
+    setTicketView(screen.ticketView)
+    setAccountPageState(screen.accountPage)
+  }, [])
+
+  const navigateTo = useCallback((screen: AppScreen) => {
+    const current = currentScreenRef.current
+    if (JSON.stringify(current) === JSON.stringify(screen)) return
+    const currentIndex = typeof window !== 'undefined' && Number.isInteger(window.history.state?.__appNavigationIndex)
+      ? window.history.state.__appNavigationIndex as number
+      : 0
+    const entry = { __appNavigation: true, __appNavigationIndex: currentIndex + 1, screen }
+    window.history.pushState({ ...(window.history.state ?? {}), ...entry }, '', window.location.href)
+    applyScreen(screen)
+  }, [applyScreen])
+
+  useEffect(() => {
+    const current = currentScreenRef.current
+    if (!window.history.state?.__appNavigation) {
+      const entry = { __appNavigation: true, __appNavigationIndex: 0, screen: current }
+      window.history.replaceState({ ...(window.history.state ?? {}), ...entry }, '', window.location.href)
+      window.history.pushState({ ...entry, __appRootSentinel: true }, '', window.location.href)
+    } else {
+      window.history.replaceState({ ...window.history.state, screen: current }, '', window.location.href)
+    }
+
+    const handlePopState = (event: PopStateEvent) => {
+      const entry = event.state as { __appNavigation?: boolean; __appNavigationIndex?: number; __appRootSentinel?: boolean; screen?: AppScreen } | null
+      if (entry?.__appNavigation && entry.screen) {
+        applyScreen(entry.screen)
+        if (entry.__appNavigationIndex === 0 && !entry.__appRootSentinel) {
+          window.history.pushState({ ...entry, __appRootSentinel: true }, '', window.location.href)
+        }
+        return
+      }
+
+      const rootScreen: AppScreen = { tab: 'home', ticketView: { view: 'landing', id: null }, accountPage: 'main' }
+      applyScreen(rootScreen)
+      window.history.pushState({ __appNavigation: true, __appNavigationIndex: 0, __appRootSentinel: true, screen: rootScreen }, '', window.location.href)
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [applyScreen])
 
   useEffect(() => {
     try {
@@ -232,10 +291,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [tickets, profile, location, recentLocations, defaultTransferTemplate, storageReady])
 
   const setTab = useCallback((next: TabId) => {
-    setTabState(next)
-    if (next === 'tickets') setTicketView({ view: 'landing', id: null })
-    if (next === 'account') setAccountPage('main')
-  }, [])
+    const current = currentScreenRef.current
+    navigateTo({
+      ...current,
+      tab: next,
+      ...(next === 'tickets' ? { ticketView: { view: 'landing', id: null } } : {}),
+      ...(next === 'account' ? { accountPage: 'main' as const } : {}),
+    })
+  }, [navigateTo])
+
+  const setAccountPage = useCallback((page: 'main' | 'edit') => {
+    navigateTo({ ...currentScreenRef.current, tab: 'account', accountPage: page })
+  }, [navigateTo])
+
+  const goBack = useCallback(() => {
+    const index = window.history.state?.__appNavigationIndex
+    if (typeof index === 'number' && index > 0) {
+      window.history.back()
+      return
+    }
+
+    const current = currentScreenRef.current
+    if (current.ticketView.view !== 'landing') {
+      navigateTo({ ...current, tab: 'tickets', ticketView: { view: 'landing', id: null } })
+    } else if (current.accountPage !== 'main') {
+      navigateTo({ ...current, tab: 'account', accountPage: 'main' })
+    } else if (current.tab !== 'home') {
+      navigateTo({ ...current, tab: 'home' })
+    }
+  }, [navigateTo])
 
   const selectLocation = useCallback((city: City) => {
     setLocation(city)
@@ -308,9 +392,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (index < 0) return
       setDeletedTicket({ ticket: tickets[index], index })
       setTickets((prev) => prev.filter((t) => t.id !== id))
-      setTicketView((prev) => (prev.id === id ? { view: 'landing', id: null } : prev))
+      if (currentScreenRef.current.ticketView.id === id) {
+        navigateTo({ ...currentScreenRef.current, tab: 'tickets', ticketView: { view: 'landing', id: null } })
+      }
     },
-    [tickets],
+    [tickets, navigateTo],
   )
 
   const undoDelete = useCallback(() => {
@@ -327,9 +413,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const dismissDeletedTicket = useCallback(() => setDeletedTicket(null), [])
 
-  const openDetails = useCallback((id: string) => setTicketView({ view: 'details', id }), [])
-  const openSafetix = useCallback((id: string) => setTicketView({ view: 'safetix', id }), [])
-  const backToLanding = useCallback(() => setTicketView({ view: 'landing', id: null }), [])
+  const openDetails = useCallback((id: string) => {
+    navigateTo({ ...currentScreenRef.current, tab: 'tickets', ticketView: { view: 'details', id } })
+  }, [navigateTo])
+  const openSafetix = useCallback((id: string) => {
+    navigateTo({ ...currentScreenRef.current, tab: 'tickets', ticketView: { view: 'safetix', id } })
+  }, [navigateTo])
+  const backToLanding = useCallback(() => {
+    if (currentScreenRef.current.ticketView.view !== 'landing') goBack()
+  }, [goBack])
 
   const toggleIn = (setter: React.Dispatch<React.SetStateAction<TMEvent[]>>) => (event: TMEvent) =>
     setter((prev) =>
@@ -350,6 +442,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const value: AppState = {
     tab,
     setTab,
+    goBack,
     location,
     recentLocations,
     locationConfirmed,
