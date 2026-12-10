@@ -82,14 +82,11 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
       <div className="ticket-info-type bg-[#262629] px-4 py-3.5 text-[15px] font-extrabold leading-5 text-white">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
       <div role="separator" aria-orientation="horizontal" className="ticket-info-divider h-px w-full" />
       {isGeneralAdmission ? (
-        <div className="ticket-info-seats grid grid-cols-2 items-center gap-3 bg-[#1A1A1D] px-4 py-3.5">
+        <div className="ticket-info-seats bg-[#1A1A1D] px-4 py-3.5">
           <div className="min-w-0 text-left">
             <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
             <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
           </div>
-          <p className="ticket-info-value min-w-0 truncate text-right text-[16px] font-black uppercase leading-5 text-white">
-            {ticket.badgeText || 'GENERAL ADMISSION'}
-          </p>
         </div>
       ) : (
         <div className="ticket-info-seats grid grid-cols-3 bg-[#1A1A1D] px-4 py-3.5">

@@ -46,6 +46,16 @@ function normalize(e: any): TMEvent {
     onSaleStart: e.sales?.public?.startDateTime ?? null,
     saleStatus: e.dates?.status?.code ?? 'onsale',
     seatMapUrl: e.seatmap?.staticUrl ?? null,
+    seatMapSections: Array.isArray(e.seatmap?.sections)
+      ? e.seatmap.sections
+          .map((section: { name?: unknown; label?: unknown; type?: unknown }) => ({
+            label: String(section.label ?? section.name ?? '').trim(),
+            type: /ga|general|standing|pit|lawn|floor/i.test(String(section.type ?? section.label ?? section.name ?? ''))
+              ? 'general_admission' as const
+              : 'reserved' as const,
+          }))
+          .filter((section: { label: string }) => section.label.length > 0)
+      : [],
     url: e.url ?? '',
     promoter: e.promoter?.name ?? e.promoters?.[0]?.name ?? '',
     venueLocation: [venue?.address?.line1, venue?.city?.name, venue?.state?.stateCode ?? venue?.state?.name, venue?.country?.countryCode].filter(Boolean).join(', '),

@@ -94,19 +94,23 @@ function SeatSlide({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][num
         </div>
         <div className="px-3 pb-3 pt-3">
           <hr className="mx-auto mb-3 w-[90%] border-white/30" />
-          <dl className="grid grid-cols-3 gap-3 px-1">
+          <dl className={`grid gap-3 px-1 ${(ticket.ticketFormat ?? 'reserved') === 'reserved' ? 'grid-cols-3' : 'grid-cols-1'}`}>
             <div className="min-w-0">
               <dt className="text-[9px] font-bold uppercase leading-3 tracking-[0.12em] text-white/60">{t('section')}</dt>
               <dd className="mt-1 truncate text-[22px] font-extrabold leading-7">{seat.section}</dd>
             </div>
-            <div className="min-w-0">
-              <dt className="text-[9px] font-bold uppercase leading-3 tracking-[0.12em] text-white/60">{t('row')}</dt>
-              <dd className="mt-1 truncate text-[22px] font-extrabold leading-7">{seat.row}</dd>
-            </div>
-            <div className="min-w-0 text-right">
-              <dt className="text-[9px] font-bold uppercase leading-3 tracking-[0.12em] text-white/60">{t('seat')}</dt>
-              <dd className="mt-1 truncate text-[22px] font-extrabold leading-7">{seat.seat}</dd>
-            </div>
+            {(ticket.ticketFormat ?? 'reserved') === 'reserved' && (
+              <>
+                <div className="min-w-0">
+                  <dt className="text-[9px] font-bold uppercase leading-3 tracking-[0.12em] text-white/60">{t('row')}</dt>
+                  <dd className="mt-1 truncate text-[22px] font-extrabold leading-7">{seat.row}</dd>
+                </div>
+                <div className="min-w-0 text-right">
+                  <dt className="text-[9px] font-bold uppercase leading-3 tracking-[0.12em] text-white/60">{t('seat')}</dt>
+                  <dd className="mt-1 truncate text-[22px] font-extrabold leading-7">{seat.seat}</dd>
+                </div>
+              </>
+            )}
           </dl>
           <button
             type="button"
