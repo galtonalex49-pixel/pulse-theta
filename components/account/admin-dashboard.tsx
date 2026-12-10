@@ -271,6 +271,47 @@ function TicketmasterSearch({ onPick }: { onPick: (e: TMEvent) => void }) {
 
 const CUSTOM_OPTION = '__custom__'
 
+type SeatMapSection = NonNullable<Ticket['seatMapSections']>[number]
+
+const GENERAL_ADMISSION_FALLBACK: SeatMapSection[] = [
+  { label: 'GA PIT', type: 'general_admission' },
+  { label: 'General Admission (GA)', type: 'general_admission' },
+  { label: 'FLOOR', type: 'general_admission' },
+  { label: 'LAWN', type: 'general_admission' },
+  { label: 'VIP Pit / Early Entry', type: 'general_admission' },
+  { label: 'Standing Room Only (SRO)', type: 'general_admission' },
+]
+
+const makeNumberedSections = (start: number, end: number): SeatMapSection[] =>
+  Array.from({ length: end - start + 1 }, (_, index) => ({ label: String(start + index), type: 'reserved' as const }))
+
+const RESERVED_SEATING_FALLBACK: SeatMapSection[] = [
+  ...makeNumberedSections(1, 16),
+  ...makeNumberedSections(101, 130),
+  ...makeNumberedSections(201, 230),
+]
+
+function getSeatMapSections(ticket: Ticket): SeatMapSection[] {
+  const sections = ticket.seatMapSections ?? []
+  if (sections.length > 0) {
+    return sections.map((section) => ({
+      ...section,
+      type: section.type === 'general_admission' || /\b(GA|GENERAL ADMISSION|STANDING|PIT|LAWN)\b/i.test(section.label) ? 'general_admission' : 'reserved',
+    }))
+  }
+
+  if (/tacoma dome/i.test(ticket.venue)) {
+    return [
+      { label: 'GA PIT', type: 'general_admission' },
+      ...makeNumberedSections(2, 16),
+      ...makeNumberedSections(101, 121),
+      ...makeNumberedSections(202, 225),
+    ]
+  }
+
+  return [...GENERAL_ADMISSION_FALLBACK, ...RESERVED_SEATING_FALLBACK]
+}
+
 const TICKET_OFFERS = [
   'Artist Presale',
   'General Sale',
@@ -306,7 +347,7 @@ function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: 
   const [sectionSearch, setSectionSearch] = useState('')
   const format = ticket.ticketFormat ?? 'reserved'
   const section = ticket.seats[0]?.section ?? ''
-  const mapSections = ticket.seatMapSections ?? []
+  const mapSections = getSeatMapSections(ticket)
   const isGA = format === 'general_admission'
   const options = mapSections.filter((item) => isGA ? item.type === 'general_admission' : item.type !== 'general_admission')
   const filteredOptions = options.filter((item) => item.label.toLowerCase().includes(sectionSearch.trim().toLowerCase()))
@@ -359,12 +400,10 @@ function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: 
                     {item.label}
                   </button>
                 ))}
-                {filteredOptions.length === 0 && <p className="col-span-full py-3 text-center text-sm text-white/50">No matching {isGA ? 'areas' : 'sections'}.</p>}
                 <button type="button" role="option" aria-selected={!selectedSectionIsListed} onClick={() => setSection('')} className={`col-span-full min-h-10 rounded-md border border-dashed px-3 text-sm font-bold ${!selectedSectionIsListed ? 'border-tm-blue bg-tm-blue/20 text-white' : 'border-white/20 text-white/75 hover:border-white/40'}`}>Custom (Manual Input)</button>
               </div>
           </>
           {(options.length === 0 || !selectedSectionIsListed) && <Field label={isGA ? 'Manual area / zone name' : 'Manual section name'} value={section} placeholder={isGA ? 'e.g. FLOOR STANDING ROOM ONLY' : 'e.g. 101, Club 3'} onChange={setSection} />}
-          {options.length === 0 && <p className="text-xs leading-5 text-white/50">No structured venue sections or zones are available. If this event only has a static seat-map image, enter the label manually.</p>}
         </div>
       </div>
     </div>
