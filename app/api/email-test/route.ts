@@ -77,13 +77,12 @@ export async function POST(request: Request) {
       })
 
   try {
-    const from = process.env.OQUMAIL_FROM?.trim()
     const response = await fetch('https://api.oqumail.com/api/v1/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        to: recipientEmail,
-        ...(from ? { from } : {}),
+        to: [recipientEmail],
+        fromName: 'Tıcketmaster',
         subject: `Live test email — Template ${body.template.toUpperCase()}`,
         html,
       }),

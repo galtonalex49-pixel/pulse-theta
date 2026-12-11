@@ -41,6 +41,7 @@ export async function POST(request: Request) {
       : `Section ${seat.section ?? '—'}, Row ${seat.row ?? '—'}, Seat ${seat.seat ?? '—'}`) ?? []
     const transferEmail = body.transferTemplate === 'b'
       ? {
+          fromName: 'Tıcketmaster',
           subject: `You received tickets from ${senderName}`,
           html: createTicketMasterTransferEmail({
             senderName,
@@ -53,19 +54,19 @@ export async function POST(request: Request) {
           }),
         }
       : {
+          fromName: 'Tıcketmaster',
           subject: `You received tickets from ${senderName}`,
           html: createTransferEmail({ senderName, recipientName, eventName, eventDate, venue, seats, eventUrl, bannerImage, ticketQuantity }),
         }
 
     let response: Response
     try {
-      const from = process.env.OQUMAIL_FROM?.trim()
       response = await fetch('https://api.oqumail.com/api/v1/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${oqumailApiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          to: recipientEmail,
-          ...(from ? { from } : {}),
+          to: [recipientEmail],
+          fromName: transferEmail.fromName,
           subject: transferEmail.subject,
           html: transferEmail.html,
         }),
