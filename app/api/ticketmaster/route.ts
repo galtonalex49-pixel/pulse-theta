@@ -30,6 +30,10 @@ function normalize(e: any): TMEvent {
     : null
   const lat = venue?.location?.latitude ? parseFloat(venue.location.latitude) : null
   const lng = venue?.location?.longitude ? parseFloat(venue.location.longitude) : null
+  const countryCode = venue?.country?.countryCode ?? ''
+  const state = ['US', 'CA'].includes(countryCode.toUpperCase())
+    ? venue?.state?.stateCode ?? venue?.state?.name ?? ''
+    : venue?.state?.name ?? ''
   return {
     id: e.id,
     name: e.name,
@@ -37,8 +41,8 @@ function normalize(e: any): TMEvent {
     dateTime,
     venue: venue?.name ?? '',
     city: venue?.city?.name ?? '',
-    state: venue?.state?.stateCode ?? venue?.state?.name ?? '',
-    countryCode: venue?.country?.countryCode ?? '',
+    state,
+    countryCode,
     lat: Number.isFinite(lat) ? lat : null,
     lng: Number.isFinite(lng) ? lng : null,
     genre: cls?.genre?.name && cls.genre.name !== 'Undefined' ? cls.genre.name : (cls?.segment?.name ?? 'Event'),
@@ -58,7 +62,7 @@ function normalize(e: any): TMEvent {
       : [],
     url: e.url ?? '',
     promoter: e.promoter?.name ?? e.promoters?.[0]?.name ?? '',
-    venueLocation: [venue?.address?.line1, venue?.city?.name, venue?.state?.stateCode ?? venue?.state?.name, venue?.country?.countryCode].filter(Boolean).join(', '),
+    venueLocation: [venue?.address?.line1, venue?.city?.name, state, countryCode].filter(Boolean).join(', '),
   }
 }
 
