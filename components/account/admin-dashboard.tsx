@@ -700,7 +700,7 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
 }
 
 export function AdminDashboard({ onBack }: { onBack: () => void }) {
-  const { tickets, addTicket, moveTicket, profile, setProfile, deletedTicket, undoDelete, dismissDeletedTicket } = useApp()
+  const { tickets, addTicket, moveTicket, profile, setProfile, deletedTicket, undoDelete, dismissDeletedTicket, mapStyle, setMapStyle } = useApp()
   const { theme, toggleTheme } = useTheme()
   const [newestId, setNewestId] = useState<string | null>(null)
 
@@ -735,6 +735,22 @@ export function AdminDashboard({ onBack }: { onBack: () => void }) {
         <Field label="Email" type="email" value={profile.email} onChange={(v) => setProfile({ email: v })} />
         <Field label="Avatar initials" value={profile.initials} onChange={(v) => setProfile({ initials: v.toUpperCase().slice(0, 3) })} />
         <NumberField label="Past events to show in My Tickets" value={profile.pastEventsToShow} min={0} onCommit={(v) => setProfile({ pastEventsToShow: Math.max(0, Math.floor(v)) })} />
+      </section>
+
+      <section className="mt-8 space-y-3 px-4" aria-labelledby="map-style-heading">
+        <h2 id="map-style-heading" className="text-xl font-extrabold">Map Style</h2>
+        <label className="block min-w-0">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Ticket details map</span>
+          <select
+            value={mapStyle}
+            onChange={(event) => setMapStyle(event.target.value === 'google' ? 'google' : 'osm')}
+            className={inputCls}
+          >
+            <option value="osm">OpenStreetMap</option>
+            <option value="google">Google Maps Style (Free, no API key)</option>
+          </select>
+        </label>
+        <p className="text-sm leading-5 text-white/60">Choose how venue locations appear on ticket details.</p>
       </section>
 
       <section className="mt-10 px-4" aria-label="Master admin dashboard">

@@ -197,7 +197,7 @@ function EventShareCard({ ticket, shape }: { ticket: Ticket; shape: 'square' | '
 }
 
 export function OrderDetails({ ticket }: { ticket: Ticket }) {
-  const { openSafetix } = useApp()
+  const { openSafetix, mapStyle } = useApp()
   const { t } = useTranslation()
   const [scrolled, setScrolled] = useState(false)
   const [tab, setTab] = useState<'tickets' | 'extras'>('tickets')
@@ -215,6 +215,8 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
   }, [screen])
 
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${ticket.lat},${ticket.lng}`
+  const mapQuery = ticket.venueLocation || [ticket.venue, ticket.venueCity, ticket.venueState].filter(Boolean).join(', ')
+  const googleMapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=15&output=embed`
 
   const share = () => {
     setShareSaved(false)
@@ -331,7 +333,17 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
 
             <h2 className="mb-[10px] mt-[22px] text-[13px] font-extrabold uppercase tracking-[0.03em] text-white" style={{ letterSpacing: '0.03em' }}>{t('moreOptions')}</h2>
             <div className="isolate relative h-[180px] w-full overflow-hidden rounded-t-md bg-[#1C1C21]">
-              <TicketMap lat={ticket.lat} lng={ticket.lng} name={ticket.venue} />
+              {mapStyle === 'google' ? (
+                <iframe
+                  src={googleMapEmbedUrl}
+                  title={`Map of ${ticket.venue}`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="h-full w-full border-0"
+                />
+              ) : (
+                <TicketMap lat={ticket.lat} lng={ticket.lng} name={ticket.venue} />
+              )}
               <p className="pointer-events-none absolute left-3 top-3 z-[500] max-w-[85%] truncate text-[15px] font-extrabold leading-snug text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.7)]">
                 {ticket.venue}
               </p>

@@ -156,6 +156,8 @@ interface AppState {
   setAccountPage: (page: 'main' | 'edit') => void
   defaultTransferTemplate: TransferTemplate
   setDefaultTransferTemplate: (template: TransferTemplate) => void
+  mapStyle: 'osm' | 'google'
+  setMapStyle: (style: 'osm' | 'google') => void
 }
 
 const AppContext = createContext<AppState | null>(null)
@@ -208,6 +210,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [accountPage, setAccountPageState] = useState<'main' | 'edit'>('main')
   const [storageReady, setStorageReady] = useState(false)
   const [defaultTransferTemplate, setDefaultTransferTemplate] = useState<TransferTemplate>('b')
+  const [mapStyle, setMapStyle] = useState<'osm' | 'google'>('osm')
 
   const applyScreen = useCallback((screen: AppScreen) => {
     currentScreenRef.current = screen
@@ -261,13 +264,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const savedCity = localStorage.getItem(HOME_CITY_STORAGE_KEY)
       const saved = localStorage.getItem('ticketmaster-app-state')
       if (saved) {
-        const parsed = JSON.parse(saved) as Partial<{ tickets: Ticket[]; profile: Profile; location: City; recentLocations: City[]; defaultTransferTemplate: TransferTemplate }>
+        const parsed = JSON.parse(saved) as Partial<{ tickets: Ticket[]; profile: Profile; location: City; recentLocations: City[]; defaultTransferTemplate: TransferTemplate; mapStyle: 'osm' | 'google' }>
         if (Array.isArray(parsed.tickets)) setTickets(migrateLegacyOrderNumbers(parsed.tickets))
         if (parsed.profile) setProfileState((prev) => ({ ...prev, ...parsed.profile }))
         if (parsed.location) setLocation(parsed.location)
         if (Array.isArray(parsed.recentLocations)) setRecentLocations(parsed.recentLocations)
         if (parsed.defaultTransferTemplate === 'a' || parsed.defaultTransferTemplate === 'b') {
           setDefaultTransferTemplate(parsed.defaultTransferTemplate)
+        }
+        if (parsed.mapStyle === 'osm' || parsed.mapStyle === 'google') {
+          setMapStyle(parsed.mapStyle)
         }
       }
       if (savedCity) {
@@ -286,9 +292,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!storageReady) return
-    localStorage.setItem('ticketmaster-app-state', JSON.stringify({ tickets, profile, location, recentLocations, defaultTransferTemplate }))
+    localStorage.setItem('ticketmaster-app-state', JSON.stringify({ tickets, profile, location, recentLocations, defaultTransferTemplate, mapStyle }))
     localStorage.setItem(HOME_CITY_STORAGE_KEY, JSON.stringify(location))
-  }, [tickets, profile, location, recentLocations, defaultTransferTemplate, storageReady])
+  }, [tickets, profile, location, recentLocations, defaultTransferTemplate, mapStyle, storageReady])
 
   const setTab = useCallback((next: TabId) => {
     const current = currentScreenRef.current
@@ -473,6 +479,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAccountPage,
     defaultTransferTemplate,
     setDefaultTransferTemplate,
+    mapStyle,
+    setMapStyle,
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
