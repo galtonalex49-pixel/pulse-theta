@@ -315,7 +315,7 @@ function getSeatMapSections(ticket: Ticket): SeatMapSection[] {
   if (sections.length > 0) {
     return sections.map((section) => ({
       ...section,
-      type: section.type === 'general_admission' || /\b(GA|GENERAL ADMISSION|STANDING|PIT|LAWN)\b/i.test(section.label) ? 'general_admission' : 'reserved',
+      type: section.type === 'general_admission' || /\b(GA|GENERAL ADMISSION|STANDING|PIT|LAWN)\b/i.test(`${section.type ?? ''} ${section.label}`) ? 'general_admission' : 'reserved',
     }))
   }
 
@@ -416,21 +416,32 @@ function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: 
 
         <div id={`${labelId}-${format}-options`} hidden={openFormat !== format} className="space-y-2">
           <span className="block text-xs font-bold uppercase tracking-wider text-white/55">{isGA ? 'General admission area' : 'Section'}</span>
-          <>
-              {options.length > 0 && <label className="relative block">
+          {options.length > 0 && (
+            <button
+              type="button"
+              aria-pressed={!selectedSectionIsListed}
+              onClick={() => setSection('')}
+              className={`min-h-10 w-full rounded-md border border-dashed px-3 text-left text-sm font-bold ${!selectedSectionIsListed ? 'border-tm-blue bg-tm-blue/20 text-white' : 'border-white/20 text-white/75 hover:border-white/40'}`}
+            >
+              Custom (Manual Input)
+            </button>
+          )}
+          {(options.length === 0 || !selectedSectionIsListed) && <Field label={isGA ? 'Manual area / zone name' : 'Manual section name'} value={section} placeholder={isGA ? 'e.g. FLOOR STANDING ROOM ONLY' : 'e.g. 101, Club 3'} onChange={setSection} />}
+          {options.length > 0 && (
+            <>
+              <label className="relative block">
                 <Search size={17} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-white/45" />
                 <input type="search" value={sectionSearch} onChange={(event) => setSectionSearch(event.target.value)} placeholder={`Search ${isGA ? 'areas' : 'sections'}…`} className={`${inputCls} pl-10`} />
-              </label>}
+              </label>
               <div role="listbox" aria-label={isGA ? 'Available admission areas' : 'Available seating sections'} className="grid max-h-52 grid-cols-3 gap-2 overflow-y-auto rounded-md border border-white/10 bg-[#111] p-2 sm:grid-cols-4">
                 {filteredOptions.map((item) => (
                   <button key={item.label} type="button" role="option" aria-selected={section === item.label} onClick={() => setSection(item.label)} className={`min-h-10 rounded-md border px-2 text-sm font-bold ${section === item.label ? 'border-tm-blue bg-tm-blue/20 text-white' : 'border-white/10 bg-[#1a1a1a] text-white/75 hover:border-white/30'}`}>
                     {item.label}
                   </button>
                 ))}
-                <button type="button" role="option" aria-selected={!selectedSectionIsListed} onClick={() => setSection('')} className={`col-span-full min-h-10 rounded-md border border-dashed px-3 text-sm font-bold ${!selectedSectionIsListed ? 'border-tm-blue bg-tm-blue/20 text-white' : 'border-white/20 text-white/75 hover:border-white/40'}`}>Custom (Manual Input)</button>
               </div>
-          </>
-          {(options.length === 0 || !selectedSectionIsListed) && <Field label={isGA ? 'Manual area / zone name' : 'Manual section name'} value={section} placeholder={isGA ? 'e.g. FLOOR STANDING ROOM ONLY' : 'e.g. 101, Club 3'} onChange={setSection} />}
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -502,8 +513,8 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
     patch({
       artist: event.name,
       venue: event.venue || ticket.venue,
-      venueCity: event.city || ticket.venueCity,
-      venueState: event.state || ticket.venueState,
+      venueCity: event.city ?? '',
+      venueState: event.state ?? '',
       countryCode: event.countryCode || ticket.countryCode,
       posterUrl: event.image ?? ticket.posterUrl,
       dateTime: event.dateTime ?? ticket.dateTime,
@@ -700,7 +711,7 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
 }
 
 export function AdminDashboard({ onBack }: { onBack: () => void }) {
-  const { tickets, addTicket, moveTicket, profile, setProfile, deletedTicket, undoDelete, dismissDeletedTicket } = useApp()
+  const { tickets, addTicket, moveTicket, profile, setProfile, deletedTicket, undoDelete, dismissDeletedTicket, mapStyle, setMapStyle } = useApp()
   const { theme, toggleTheme } = useTheme()
   const [newestId, setNewestId] = useState<string | null>(null)
 
@@ -735,6 +746,22 @@ export function AdminDashboard({ onBack }: { onBack: () => void }) {
         <Field label="Email" type="email" value={profile.email} onChange={(v) => setProfile({ email: v })} />
         <Field label="Avatar initials" value={profile.initials} onChange={(v) => setProfile({ initials: v.toUpperCase().slice(0, 3) })} />
         <NumberField label="Past events to show in My Tickets" value={profile.pastEventsToShow} min={0} onCommit={(v) => setProfile({ pastEventsToShow: Math.max(0, Math.floor(v)) })} />
+      </section>
+
+      <section className="mt-8 space-y-3 px-4" aria-labelledby="map-style-heading">
+        <h2 id="map-style-heading" className="text-xl font-extrabold">Map Style</h2>
+        <label className="block min-w-0">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Ticket details map</span>
+          <select
+            value={mapStyle}
+            onChange={(event) => setMapStyle(event.target.value === 'google' ? 'google' : 'osm')}
+            className={inputCls}
+          >
+            <option value="osm">OpenStreetMap</option>
+            <option value="google">Google Maps Style (Free, no API key)</option>
+          </select>
+        </label>
+        <p className="text-sm leading-5 text-white/60">Choose how venue locations appear on ticket details.</p>
       </section>
 
       <section className="mt-10 px-4" aria-label="Master admin dashboard">
