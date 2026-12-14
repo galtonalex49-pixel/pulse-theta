@@ -474,7 +474,13 @@ function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: 
                   setOpenFormat((current) => current === option.id ? null : option.id)
                   return
                 }
-                onChange({ ticketFormat: option.id })
+                const nextFormat = option.id as Ticket['ticketFormat']
+                const nextSections = mapSections.filter((item) => item.type === nextFormat)
+                const currentSectionMatches = nextSections.some((item) => item.label === section)
+                onChange({
+                  ticketFormat: nextFormat,
+                  ...(!currentSectionMatches && nextSections[0] ? { seats: ticket.seats.map((seat) => ({ ...seat, section: nextSections[0].label })) } : {}),
+                })
                 setOpenFormat(option.id)
               }}
                 className={`relative flex min-h-[104px] flex-col items-start justify-between gap-3 rounded-xl border-2 p-3 pr-11 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tm-blue-light ${active ? 'border-tm-blue bg-tm-blue/15' : 'border-white/15 bg-[#1a1a1a] hover:border-white/35'}`}>
@@ -520,52 +526,26 @@ function TicketFormatSelector({ ticket, onChange }: { ticket: Ticket; onChange: 
   )
 }
 
-function SeatEditor({
-  index,
-  ticket,
-  seat,
-  onChange,
-}: {
-  index: number
-  ticket: Ticket
-  seat: Seat
-  onChange: (patch: Partial<Seat>) => void
-}) {
+function SeatEditor({ ticket, seat, onChange }: { ticket: Ticket; seat: Seat; onChange: (patch: Partial<Seat>) => void }) {
   const isReserved = (ticket.ticketFormat ?? 'reserved') === 'reserved'
   return (
     <fieldset className="rounded-lg border border-white/10 p-3">
-      <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">Seat card {index + 1}</legend>
+      <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">Shared ticket details</legend>
+      <p className="mb-3 text-xs leading-5 text-white/55">One set of details applies to all {ticket.seats.length} ticket{ticket.seats.length === 1 ? '' : 's'}. Reserved seats continue sequentially from the starting seat.</p>
       <div className={`grid gap-2 ${isReserved ? 'grid-cols-3' : 'grid-cols-1'}`}>
-        <Field label="Section" value={seat.section} onChange={(v) => onChange({ section: v })} />
+        <Field label={isReserved ? 'Section' : 'Admission area'} value={seat.section} onChange={(v) => onChange({ section: v })} />
         {isReserved && (
           <>
             <Field label="Row" value={seat.row} onChange={(v) => onChange({ row: v })} />
-            <Field label="Seat" value={seat.seat} onChange={(v) => onChange({ seat: v })} />
+            <Field label="Starting seat" value={seat.seat} onChange={(v) => onChange({ seat: v })} />
           </>
         )}
       </div>
-      <div className="mt-2">
-        <Field
-          label="Transfer status text"
-          value={seat.transferStatus}
-          placeholder="e.g. Transfer Accepted: TOM B (empty = none)"
-          onChange={(v) => onChange({ transferStatus: v })}
-        />
+      <div className="mt-3">
+        <Field label="Transfer status text" value={seat.transferStatus} placeholder="e.g. Transfer Accepted: TOM B (empty = none)" onChange={(v) => onChange({ transferStatus: v })} />
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <Field
-          label="Receipt ticket name"
-          value={seat.ticketType ?? ticket.ticketTypeOverride ?? ticket.purchaseType}
-          onChange={(v) => onChange({ ticketType: v })}
-        />
-        <NumberField
-          label="Unit price"
-          value={seat.ticketPrice ?? ticket.ticketPrice ?? 0}
-          min={0}
-          max={100000}
-          step={0.01}
-          onCommit={(value) => onChange({ ticketPrice: value })}
-        />
+      <div className="mt-3">
+        <Field label="Receipt ticket name" value={seat.ticketType ?? ticket.ticketTypeOverride ?? ticket.purchaseType} onChange={(v) => onChange({ ticketType: v })} />
       </div>
     </fieldset>
   )
@@ -574,6 +554,7 @@ function SeatEditor({
 function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: boolean }) {
   const { updateTicket, deleteTicket, tickets } = useApp()
   const [open, setOpen] = useState(defaultOpen)
+  const [activeTab, setActiveTab] = useState<'event' | 'ticket' | 'receipt'>('event')
   const patch = (p: Partial<Ticket>) => updateTicket(ticket.id, p)
   const patchReceipt = (receiptPatch: Partial<ReceiptSettings>) =>
     patch({ receipt: { ...ticket.receipt, ...receiptPatch } })
@@ -605,8 +586,18 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
     })
   }
 
-  const editSeat = (id: string, p: Partial<Seat>) =>
-    patch({ seats: ticket.seats.map((s) => (s.id === id ? { ...s, ...p } : s)) })
+  const editSeat = (id: string, p: Partial<Seat>) => {
+    const baseSeat = ticket.seats[0]
+    if (!baseSeat || baseSeat.id !== id) return
+    const start = Number.parseInt(p.seat ?? baseSeat.seat, 10)
+    patch({ seats: ticket.seats.map((seat, index) => ({
+      ...seat,
+      ...p,
+      ...(p.seat !== undefined && Number.isFinite(start) ? { seat: String(start + index) } : {}),
+      ...(p.section !== undefined ? { section: p.section } : {}),
+      ...(p.row !== undefined ? { row: p.row } : {}),
+    })) })
+  }
 
   return (
     <li className="overflow-hidden rounded-xl border border-white/10 bg-[#141414]">
@@ -658,118 +649,84 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
       </div>
 
       {open && (
-        <div className="space-y-4 border-t border-white/10 px-4 pb-5 pt-5">
-          <TicketmasterSearch onPick={applyEvent} />
-
-          <Field label="Event title" value={ticket.artist} onChange={(v) => patch({ artist: v })} />
-          <Field label="Venue name" value={ticket.venue} onChange={(v) => patch({ venue: v })} />
-          <Field label="Poster image URL" value={ticket.posterUrl} onChange={(v) => patch({ posterUrl: v })} />
-          <Field
-            label="Date & time"
-            type="datetime-local"
-            value={ticket.dateTime}
-            onChange={(v) => v && patch({ dateTime: v })}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <NumberField label="Venue latitude" value={ticket.lat} min={-90} max={90} step={0.0001} onCommit={(v) => patch({ lat: v })} />
-            <NumberField label="Venue longitude" value={ticket.lng} min={-180} max={180} step={0.0001} onCommit={(v) => patch({ lng: v })} />
-          </div>
-          <OrderNumberField
-            value={ticket.orderNumber}
-            onChange={(value) => patch({ orderNumber: value })}
-            onRefresh={() => patch({ orderNumber: newOrderNumber() })}
-            eventName={ticket.artist}
-          />
-          <label className="block min-w-0"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Entry info</span><select value={['Upper Level', 'Lower Level', 'Floor General Admission Pit'].includes(ticket.entryInfo ?? '') ? ticket.entryInfo : ticket.entryInfo ? '__custom__' : 'Upper Level'} onChange={(e) => patch({ entryInfo: e.target.value === '__custom__' ? (ticket.entryInfo && !['Upper Level', 'Lower Level', 'Floor General Admission Pit'].includes(ticket.entryInfo) ? ticket.entryInfo : '') : e.target.value })} className={inputCls}><option>Upper Level</option><option>Lower Level</option><option>Floor General Admission Pit</option><option value="__custom__">Custom</option></select></label>
-          {ticket.entryInfo && !['Upper Level', 'Lower Level', 'Floor General Admission Pit'].includes(ticket.entryInfo) && <Field label="Custom entry info" value={ticket.entryInfo} onChange={(v) => patch({ entryInfo: v })} />}
-          <Field label="Presenter override" value={ticket.presenter ?? ''} onChange={(v) => patch({ presenter: v })} />
-          <select aria-label="Policy notice" value={ticket.policyNotice ?? 'NO BAGS PERMITTED'} onChange={(e) => patch({ policyNotice: e.target.value })} className={inputCls}><option>NO BAGS PERMITTED</option><option>CLEAR BAG POLICY ONLY (MAX 12&quot; x 6&quot; x 12&quot;)</option><option>MOBILE ENTRY ONLY - NO PAPER TICKETS</option></select>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Event city" value={ticket.venueCity ?? ''} onChange={(v) => patch({ venueCity: v })} />
-            <Field label="State / province" value={ticket.venueState ?? ''} onChange={(v) => patch({ venueState: v.toUpperCase() })} />
-          </div>
-          <Field
-            label="Event country code"
-            value={ticket.countryCode ?? ''}
-            onChange={(value) => {
-              const countryCode = value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2)
-              const currency = getCurrencyForCountry(countryCode)
-              patch({
-                countryCode,
-                ...(currency ? {
-                  currency,
-                  receipt: { ...ticket.receipt, currencyPrefix: getCurrencyPrefix(currency) },
-                } : {}),
-              })
-            }}
-          />
-          <Field label="Venue address" value={ticket.venueLocation ?? ''} onChange={(v) => patch({ venueLocation: v })} />
-          <fieldset className="space-y-3 rounded-lg border border-tm-blue/40 bg-[#141b33] p-3">
-            <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/70">Barcode behavior</legend>
-            <label className="block min-w-0">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Barcode mode</span>
-              <select value={ticket.barcodeMode ?? 'countdown'} onChange={(e) => patch({ barcodeMode: e.target.value as Ticket['barcodeMode'] })} className={inputCls}>
-                <option value="active">Active immediately</option>
-                <option value="countdown">Countdown until active</option>
-              </select>
-            </label>
-            {(ticket.barcodeMode ?? 'countdown') === 'countdown' && (
-              <div className="grid grid-cols-3 gap-2">
-                <NumberField label="Hours" value={ticket.barcodeCountdownHours ?? 72} min={0} max={8760} onCommit={(v) => patch({ barcodeCountdownHours: v })} />
-                <NumberField label="Minutes" value={ticket.barcodeCountdownMinutes ?? 0} min={0} max={59} onCommit={(v) => patch({ barcodeCountdownMinutes: v })} />
-                <NumberField label="Seconds" value={ticket.barcodeCountdownSeconds ?? 0} min={0} max={59} onCommit={(v) => patch({ barcodeCountdownSeconds: v })} />
-              </div>
-            )}
-            <p className="text-xs leading-5 text-white/55">The barcode becomes active when the event is within the configured countdown window.</p>
-          </fieldset>
-          <Field label="Purchase date" type="datetime-local" value={getPurchaseDate(ticket)} onChange={(v) => v && patch({ purchaseDate: v })} />
-          <Field label="Receipt order date" value={getReceiptOrderDate(ticket)} onChange={(v) => patchReceipt({ orderDate: v })} placeholder="MM/DD/YY" />
-          <TicketFormatSelector ticket={ticket} onChange={patch} />
-          <div className="grid grid-cols-2 gap-3">
-            <Field
-              label="Currency code"
-              value={ticket.currency ?? 'USD'}
-              onChange={(value) => {
-                const currency = value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3)
-                patch({ currency, receipt: { ...ticket.receipt, currencyPrefix: getCurrencyPrefix(currency) } })
-              }}
-            />
-            <Field
-              label="Currency / price prefix"
-              value={ticket.receipt?.currencyPrefix ?? getCurrencyPrefix(ticket.currency)}
-              onChange={(value) => patchReceipt({ currencyPrefix: value })}
-            />
-            <NumberField label="Default ticket price" value={ticket.ticketPrice ?? 0} min={0} max={100000} step={0.01} onCommit={(v) => patch({ ticketPrice: v })} />
-          </div>
-          <fieldset className="flex flex-col gap-3 rounded-lg border border-white/10 p-3">
-            <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">Receipt totals & delivery</legend>
-            <ReceiptAmountField label="Subtotal" value={ticket.receipt?.subtotalOverride} calculated={getReceiptSubtotal(ticket)} onCommit={(value) => patchReceipt({ subtotalOverride: value })} />
-            <Field label="Delivery method" value={ticket.receipt?.deliveryMethod ?? 'Mobile'} onChange={(v) => patchReceipt({ deliveryMethod: v })} />
-            <NumberField label="Delivery amount" value={ticket.receipt?.deliveryCostAmount ?? 0} min={0} max={100000} step={0.01} onCommit={(value) => patchReceipt({ deliveryCostAmount: value })} />
-            <ReceiptAmountField label="Total" value={ticket.receipt?.totalOverride} calculated={getReceiptTotal(ticket)} onCommit={(value) => patchReceipt({ totalOverride: value })} />
-          </fieldset>
-          <div className="space-y-3 rounded-lg border border-white/10 p-3">
-            <ReceiptChargeEditor title="Fees" singular="Fee" lines={feeLines} defaultQuantity={ticket.seats.length} onChange={(lines) => patchReceipt({ feeLines: lines })} />
-            <ReceiptChargeEditor title="Taxes" singular="Tax" lines={taxLines} defaultQuantity={ticket.seats.length} onChange={(lines) => patchReceipt({ taxLines: lines })} />
-          </div>
-          <fieldset className="flex flex-col gap-3 rounded-lg border border-white/10 p-3">
-            <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">Receipt disclaimer</legend>
-            <Field label="Disclaimer heading" value={ticket.receipt?.disclaimerTitle ?? 'This is not a ticket'} onChange={(v) => patchReceipt({ disclaimerTitle: v })} />
-            <Field label="Disclaimer text" value={ticket.receipt?.disclaimerBody ?? 'Please be aware, this page cannot be used for entry to an event'} onChange={(v) => patchReceipt({ disclaimerBody: v })} />
-          </fieldset>
-          <NumberField
-            label="Quantity"
-            value={ticket.seats.length}
-            min={0}
-            max={50}
-            onCommit={(q) => patch({ quantity: q, seats: resizeSeats(ticket.seats, q) })}
-          />
-
-          <div className="space-y-3">
-            {ticket.seats.map((seat, i) => (
-              <SeatEditor key={seat.id} index={i} ticket={ticket} seat={seat} onChange={(p) => editSeat(seat.id, p)} />
+        <div className="border-t border-white/10 px-4 pb-5 pt-4">
+          <div role="tablist" aria-label={`Edit ${ticket.artist || 'ticket'} details`} className="mb-4 grid grid-cols-3 gap-2">
+            {([
+              ['event', 'Event & venue'],
+              ['ticket', 'Ticket details'],
+              ['receipt', 'Fees & receipt'],
+            ] as const).map(([tab, label]) => (
+              <button key={tab} type="button" role="tab" id={`${ticket.id}-${tab}-tab`} aria-selected={activeTab === tab} aria-controls={`${ticket.id}-${tab}-panel`} onClick={() => setActiveTab(tab)} className={`min-h-11 rounded-md border px-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tm-blue-light ${activeTab === tab ? 'border-tm-blue bg-tm-blue/20 text-white' : 'border-white/15 text-white/65 hover:border-white/35 hover:text-white'}`}>
+                {label}
+              </button>
             ))}
           </div>
+
+          <section role="tabpanel" id={`${ticket.id}-event-panel`} aria-labelledby={`${ticket.id}-event-tab`} hidden={activeTab !== 'event'} className={activeTab === 'event' ? 'flex flex-col gap-4' : 'hidden'}>
+            <TicketmasterSearch onPick={applyEvent} />
+            <Field label="Event title" value={ticket.artist} onChange={(v) => patch({ artist: v })} />
+            <Field label="Venue name" value={ticket.venue} onChange={(v) => patch({ venue: v })} />
+            <Field label="Poster image URL" value={ticket.posterUrl} onChange={(v) => patch({ posterUrl: v })} />
+            <Field label="Date & time" type="datetime-local" value={ticket.dateTime} onChange={(v) => v && patch({ dateTime: v })} />
+            <div className="grid grid-cols-2 gap-3">
+              <NumberField label="Venue latitude" value={ticket.lat} min={-90} max={90} step={0.0001} onCommit={(v) => patch({ lat: v })} />
+              <NumberField label="Venue longitude" value={ticket.lng} min={-180} max={180} step={0.0001} onCommit={(v) => patch({ lng: v })} />
+            </div>
+            <OrderNumberField value={ticket.orderNumber} onChange={(value) => patch({ orderNumber: value })} onRefresh={() => patch({ orderNumber: newOrderNumber() })} eventName={ticket.artist} />
+            <label className="block min-w-0"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Entry info</span><select value={['Upper Level', 'Lower Level', 'Floor General Admission Pit'].includes(ticket.entryInfo ?? '') ? ticket.entryInfo : ticket.entryInfo ? '__custom__' : 'Upper Level'} onChange={(e) => patch({ entryInfo: e.target.value === '__custom__' ? (ticket.entryInfo && !['Upper Level', 'Lower Level', 'Floor General Admission Pit'].includes(ticket.entryInfo) ? ticket.entryInfo : '') : e.target.value })} className={inputCls}><option>Upper Level</option><option>Lower Level</option><option>Floor General Admission Pit</option><option value="__custom__">Custom</option></select></label>
+            {ticket.entryInfo && !['Upper Level', 'Lower Level', 'Floor General Admission Pit'].includes(ticket.entryInfo) && <Field label="Custom entry info" value={ticket.entryInfo} onChange={(v) => patch({ entryInfo: v })} />}
+            <Field label="Presenter override" value={ticket.presenter ?? ''} onChange={(v) => patch({ presenter: v })} />
+            <label className="block"><span className="sr-only">Policy notice</span><select aria-label="Policy notice" value={ticket.policyNotice ?? 'NO BAGS PERMITTED'} onChange={(e) => patch({ policyNotice: e.target.value })} className={inputCls}><option>NO BAGS PERMITTED</option><option>CLEAR BAG POLICY ONLY (MAX 12&quot; x 6&quot; x 12&quot;)</option><option>MOBILE ENTRY ONLY - NO PAPER TICKETS</option></select></label>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Event city" value={ticket.venueCity ?? ''} onChange={(v) => patch({ venueCity: v })} />
+              <Field label="State / province" value={ticket.venueState ?? ''} onChange={(v) => patch({ venueState: v.toUpperCase() })} />
+            </div>
+            <Field label="Event country code" value={ticket.countryCode ?? ''} onChange={(value) => {
+              const countryCode = value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2)
+              const currency = getCurrencyForCountry(countryCode)
+              patch({ countryCode, ...(currency ? { currency, receipt: { ...ticket.receipt, currencyPrefix: getCurrencyPrefix(currency) } } : {}) })
+            }} />
+            <Field label="Venue address" value={ticket.venueLocation ?? ''} onChange={(v) => patch({ venueLocation: v })} />
+          </section>
+
+          <section role="tabpanel" id={`${ticket.id}-ticket-panel`} aria-labelledby={`${ticket.id}-ticket-tab`} hidden={activeTab !== 'ticket'} className={activeTab === 'ticket' ? 'flex flex-col gap-4' : 'hidden'}>
+            <TicketFormatSelector ticket={ticket} onChange={patch} />
+            <Field label="Purchase date" type="datetime-local" value={getPurchaseDate(ticket)} onChange={(v) => v && patch({ purchaseDate: v })} />
+            <NumberField label="Quantity" value={ticket.seats.length} min={1} max={50} onCommit={(q) => patch({ quantity: q, seats: resizeSeats(ticket.seats, q) })} />
+            {ticket.seats[0] && <SeatEditor ticket={ticket} seat={ticket.seats[0]} onChange={(p) => editSeat(ticket.seats[0].id, p)} />}
+            <fieldset className="flex flex-col gap-3 rounded-lg border border-tm-blue/40 bg-[#141b33] p-3">
+              <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/70">Barcode behavior</legend>
+              <label className="block min-w-0"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Barcode mode</span><select value={ticket.barcodeMode ?? 'countdown'} onChange={(e) => patch({ barcodeMode: e.target.value as Ticket['barcodeMode'] })} className={inputCls}><option value="active">Active immediately</option><option value="countdown">Countdown until active</option></select></label>
+              {(ticket.barcodeMode ?? 'countdown') === 'countdown' && <div className="grid grid-cols-3 gap-2"><NumberField label="Hours" value={ticket.barcodeCountdownHours ?? 72} min={0} max={8760} onCommit={(v) => patch({ barcodeCountdownHours: v })} /><NumberField label="Minutes" value={ticket.barcodeCountdownMinutes ?? 0} min={0} max={59} onCommit={(v) => patch({ barcodeCountdownMinutes: v })} /><NumberField label="Seconds" value={ticket.barcodeCountdownSeconds ?? 0} min={0} max={59} onCommit={(v) => patch({ barcodeCountdownSeconds: v })} /></div>}
+              <p className="text-xs leading-5 text-white/55">The barcode becomes active when the event is within the configured countdown window.</p>
+            </fieldset>
+          </section>
+
+          <section role="tabpanel" id={`${ticket.id}-receipt-panel`} aria-labelledby={`${ticket.id}-receipt-tab`} hidden={activeTab !== 'receipt'} className={activeTab === 'receipt' ? 'flex flex-col gap-4' : 'hidden'}>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Currency code" value={ticket.currency ?? 'USD'} onChange={(value) => {
+                const currency = value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3)
+                patch({ currency, receipt: { ...ticket.receipt, currencyPrefix: getCurrencyPrefix(currency) } })
+              }} />
+              <Field label="Currency / price prefix" value={ticket.receipt?.currencyPrefix ?? getCurrencyPrefix(ticket.currency)} onChange={(value) => patchReceipt({ currencyPrefix: value })} />
+              <NumberField label="Default ticket price" value={ticket.ticketPrice ?? 0} min={0} max={100000} step={0.01} onCommit={(v) => patch({ ticketPrice: v })} />
+            </div>
+            <Field label="Receipt order date" value={getReceiptOrderDate(ticket)} onChange={(v) => patchReceipt({ orderDate: v })} placeholder="MM/DD/YY" />
+            <fieldset className="flex flex-col gap-3 rounded-lg border border-white/10 p-3">
+              <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">Receipt totals & delivery</legend>
+              <ReceiptAmountField label="Subtotal" value={ticket.receipt?.subtotalOverride} calculated={getReceiptSubtotal(ticket)} onCommit={(value) => patchReceipt({ subtotalOverride: value })} />
+              <Field label="Delivery method" value={ticket.receipt?.deliveryMethod ?? 'Mobile'} onChange={(v) => patchReceipt({ deliveryMethod: v })} />
+              <NumberField label="Delivery amount" value={ticket.receipt?.deliveryCostAmount ?? 0} min={0} max={100000} step={0.01} onCommit={(value) => patchReceipt({ deliveryCostAmount: value })} />
+              <ReceiptAmountField label="Total" value={ticket.receipt?.totalOverride} calculated={getReceiptTotal(ticket)} onCommit={(value) => patchReceipt({ totalOverride: value })} />
+            </fieldset>
+            <ReceiptChargeEditor title="Fees" singular="Fee" lines={feeLines} defaultQuantity={ticket.seats.length} onChange={(lines) => patchReceipt({ feeLines: lines })} />
+            <ReceiptChargeEditor title="Taxes" singular="Tax" lines={taxLines} defaultQuantity={ticket.seats.length} onChange={(lines) => patchReceipt({ taxLines: lines })} />
+            <fieldset className="flex flex-col gap-3 rounded-lg border border-white/10 p-3">
+              <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">Receipt disclaimer</legend>
+              <Field label="Disclaimer heading" value={ticket.receipt?.disclaimerTitle ?? 'This is not a ticket'} onChange={(v) => patchReceipt({ disclaimerTitle: v })} />
+              <Field label="Disclaimer text" value={ticket.receipt?.disclaimerBody ?? 'Please be aware, this page cannot be used for entry to an event'} onChange={(v) => patchReceipt({ disclaimerBody: v })} />
+            </fieldset>
+          </section>
         </div>
       )}
 

@@ -65,7 +65,7 @@ export function getReceiptLineItems(ticket: Ticket): ReceiptLineItem[] {
   return ticket.seats.map((seat) => ({
     seat,
     label: seat.ticketType || ticket.ticketTypeOverride || ticket.purchaseType,
-    unitPrice: seat.ticketPrice ?? ticket.ticketPrice ?? 0,
+    unitPrice: ticket.ticketPrice ?? 0,
   }))
 }
 
