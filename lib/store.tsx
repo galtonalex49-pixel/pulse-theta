@@ -51,7 +51,7 @@ const SEED_TICKETS: Ticket[] = [
     receipt: {
       orderDate: '10/02/26',
       currencyPrefix: 'CA$',
-      deliveryMethod: 'Mobile App Only',
+      deliveryMethod: 'Mobile',
       deliveryCostLabel: 'FREE',
     },
     lat: 43.6435,
@@ -109,6 +109,7 @@ interface Profile {
   email: string
   initials: string
   pastEventsToShow: number
+  accountBadgeCount: number
 }
 
 type AppScreen = {
@@ -206,6 +207,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     email: 'galtonalex88@gmail.com',
     initials: 'LB',
     pastEventsToShow: 10,
+    accountBadgeCount: 3,
   })
   const [accountPage, setAccountPageState] = useState<'main' | 'edit'>('main')
   const [storageReady, setStorageReady] = useState(false)

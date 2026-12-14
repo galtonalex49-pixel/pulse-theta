@@ -37,7 +37,7 @@ function TabIcon({ id, active }: { id: TabId; active: boolean }) {
 }
 
 export function BottomNav() {
-  const { tab, setTab } = useApp()
+  const { tab, setTab, profile } = useApp()
   const { t } = useTranslation()
   const labels: Record<TabId, string> = {
     home: t('home'),
@@ -58,12 +58,18 @@ export function BottomNav() {
             type="button"
             onClick={() => setTab(t.id)}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-w-0 flex-1 basis-0 flex-col items-center justify-center overflow-hidden px-1 py-1 text-xs leading-[15px] ${
+            aria-label={`${labels[t.id]}${t.id === 'account' && profile.accountBadgeCount > 0 ? `, ${profile.accountBadgeCount} notifications` : ''}`}
+            className={`flex min-w-0 flex-1 basis-0 flex-col items-center justify-center px-1 py-1 text-xs leading-[15px] ${
               active ? 'font-extrabold text-[var(--home-title)]' : 'font-normal text-[var(--home-muted)]'
             }`}
           >
-            <span className="flex size-7 shrink-0 items-center justify-center" aria-hidden="true">
+            <span className="relative flex size-7 shrink-0 items-center justify-center" aria-hidden="true">
               <TabIcon id={t.id} active={active} />
+              {t.id === 'account' && profile.accountBadgeCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--app-background)] bg-[#d4202f] px-1 text-[10px] font-extrabold leading-none text-white shadow-sm">
+                  {profile.accountBadgeCount}
+                </span>
+              )}
             </span>
             <span className="mt-1 leading-[18px]">{labels[t.id]}</span>
           </button>

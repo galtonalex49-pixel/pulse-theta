@@ -7,7 +7,7 @@ import { resizeSeats, useApp } from '@/lib/store'
 import { dateBadge, generateOrderNumber } from '@/lib/format'
 import { getCurrencyForCountry, getCurrencyPrefix } from '@/lib/currency'
 import { getTicketVenueLabel } from '@/lib/event-display'
-import type { ReceiptSettings, Seat, TMEvent, Ticket } from '@/lib/types'
+import type { ReceiptChargeLine, ReceiptSettings, Seat, TMEvent, Ticket } from '@/lib/types'
 import { getNewTicketPurchaseDefaults, getPurchaseDate, getReceiptOrderDate, getReceiptSubtotal, getReceiptTotal } from '@/lib/receipt'
 import { DualTicketIcon } from '../icons'
 import { useTheme } from '@/lib/theme'
@@ -134,8 +134,10 @@ function NumberField({
   max?: number
   step?: number
 }) {
-  const [draft, setDraft] = useState(String(value))
-  useEffect(() => setDraft(String(value)), [value])
+  const precision = String(step).split('.')[1]?.length ?? 0
+  const displayValue = Number(value.toFixed(precision)).toFixed(precision)
+  const [draft, setDraft] = useState(displayValue)
+  useEffect(() => setDraft(displayValue), [displayValue])
 
   return (
     <label className="block min-w-0">
@@ -150,9 +152,10 @@ function NumberField({
         onChange={(e) => {
           setDraft(e.target.value)
           const n = Number(e.target.value)
-          if (e.target.value !== '' && Number.isSafeInteger(n) && n >= min && (max === undefined || n <= max)) onCommit(n)
+          const isValid = Number.isFinite(n) && n >= min && (max === undefined || n <= max) && (step < 1 || Number.isSafeInteger(n))
+          if (e.target.value !== '' && isValid) onCommit(Number(n.toFixed(precision)))
         }}
-        onBlur={() => setDraft(String(value))}
+        onBlur={() => setDraft(displayValue)}
         className={inputCls}
       />
     </label>
@@ -171,8 +174,9 @@ function ReceiptAmountField({
   onCommit: (value: number | undefined) => void
 }) {
   const inputId = useId()
-  const [draft, setDraft] = useState(String(value ?? calculated))
-  useEffect(() => setDraft(String(value ?? calculated)), [value, calculated])
+  const displayValue = Number((value ?? calculated).toFixed(2)).toFixed(2)
+  const [draft, setDraft] = useState(displayValue)
+  useEffect(() => setDraft(displayValue), [displayValue])
 
   return (
     <div className="min-w-0">
@@ -189,12 +193,12 @@ function ReceiptAmountField({
           onBlur={() => {
             if (!draft.trim()) {
               onCommit(undefined)
-              setDraft(String(calculated))
+              setDraft(Number(calculated.toFixed(2)).toFixed(2))
               return
             }
             const parsed = Number(draft)
             if (Number.isFinite(parsed) && parsed >= 0) onCommit(parsed)
-            else setDraft(String(value ?? calculated))
+            else setDraft(displayValue)
           }}
           className={inputCls}
         />
@@ -202,7 +206,7 @@ function ReceiptAmountField({
           type="button"
           onClick={() => {
             onCommit(undefined)
-            setDraft(String(calculated))
+            setDraft(Number(calculated.toFixed(2)).toFixed(2))
           }}
           className="shrink-0 rounded-md border border-white/15 px-3 text-xs font-bold text-white/75 hover:text-white"
           aria-label={`Use calculated ${label.toLowerCase()}`}
@@ -211,6 +215,58 @@ function ReceiptAmountField({
         </button>
       </div>
     </div>
+  )
+}
+
+function ReceiptChargeEditor({
+  title,
+  singular,
+  lines,
+  defaultQuantity,
+  onChange,
+}: {
+  title: string
+  singular: string
+  lines: ReceiptChargeLine[]
+  defaultQuantity: number
+  onChange: (lines: ReceiptChargeLine[]) => void
+}) {
+  const updateLine = (index: number, patch: Partial<ReceiptChargeLine>) =>
+    onChange(lines.map((line, lineIndex) => lineIndex === index ? { ...line, ...patch } : line))
+
+  return (
+    <fieldset className="space-y-3 rounded-lg border border-white/10 p-3">
+      <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">{title}</legend>
+      {lines.map((line, index) => (
+        <div key={`${title}-${index}`} className="space-y-3 rounded-md bg-white/[0.03] p-3">
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Field label={`${singular} description`} value={line.label} onChange={(value) => updateLine(index, { label: value })} />
+            </div>
+            <button
+              type="button"
+              onClick={() => onChange(lines.filter((_, lineIndex) => lineIndex !== index))}
+              aria-label={`Remove ${singular.toLowerCase()} ${index + 1}`}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-white/15 text-white/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tm-blue-light"
+            >
+              <Trash2 size={17} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <NumberField label="Amount per charge" value={line.unitAmount} min={0} max={100000} step={0.01} onCommit={(value) => updateLine(index, { unitAmount: value })} />
+            <NumberField label="Number of charges" value={line.quantity} min={1} max={50} onCommit={(value) => updateLine(index, { quantity: value })} />
+          </div>
+        </div>
+      ))}
+      {lines.length === 0 && <p className="text-xs leading-5 text-white/45">No {title.toLowerCase()} added.</p>}
+      <button
+        type="button"
+        onClick={() => onChange([...lines, { label: singular, unitAmount: 0, quantity: Math.max(1, defaultQuantity) }])}
+        className="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-white/15 text-sm font-bold text-white/75 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tm-blue-light"
+      >
+        <Plus size={16} aria-hidden="true" /> Add {singular.toLowerCase()}
+      </button>
+    </fieldset>
   )
 }
 
@@ -483,7 +539,7 @@ function SeatEditor({
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Field
           label="Receipt ticket name"
-          value={seat.ticketType ?? `${ticket.ticketTypeOverride || ticket.purchaseType} Seating`}
+          value={seat.ticketType ?? ticket.ticketTypeOverride ?? ticket.purchaseType}
           onChange={(v) => onChange({ ticketType: v })}
         />
         <NumberField
@@ -505,6 +561,8 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
   const patch = (p: Partial<Ticket>) => updateTicket(ticket.id, p)
   const patchReceipt = (receiptPatch: Partial<ReceiptSettings>) =>
     patch({ receipt: { ...ticket.receipt, ...receiptPatch } })
+  const feeLines = ticket.receipt?.feeLines ?? (ticket.serviceFee ? [{ label: 'Service Fee', unitAmount: ticket.serviceFee, quantity: 1 }] : [])
+  const taxLines = ticket.receipt?.taxLines ?? []
   const newOrderNumber = () => generateOrderNumber(tickets.map((item) => item.orderNumber))
 
   const applyEvent = (event: TMEvent) => {
@@ -666,15 +724,18 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
               onChange={(value) => patchReceipt({ currencyPrefix: value })}
             />
             <NumberField label="Default ticket price" value={ticket.ticketPrice ?? 0} min={0} max={100000} step={0.01} onCommit={(v) => patch({ ticketPrice: v })} />
-            <NumberField label="Receipt fees" value={ticket.serviceFee ?? 0} min={0} max={100000} step={0.01} onCommit={(v) => patch({ serviceFee: v })} />
           </div>
           <fieldset className="flex flex-col gap-3 rounded-lg border border-white/10 p-3">
             <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">Receipt totals & delivery</legend>
             <ReceiptAmountField label="Subtotal" value={ticket.receipt?.subtotalOverride} calculated={getReceiptSubtotal(ticket)} onCommit={(value) => patchReceipt({ subtotalOverride: value })} />
-            <Field label="Delivery method" value={ticket.receipt?.deliveryMethod ?? 'Mobile App Only'} onChange={(v) => patchReceipt({ deliveryMethod: v })} />
-            <Field label="Delivery status / cost" value={ticket.receipt?.deliveryCostLabel ?? 'FREE'} onChange={(v) => patchReceipt({ deliveryCostLabel: v })} />
+            <Field label="Delivery method" value={ticket.receipt?.deliveryMethod ?? 'Mobile'} onChange={(v) => patchReceipt({ deliveryMethod: v })} />
+            <NumberField label="Delivery amount" value={ticket.receipt?.deliveryCostAmount ?? 0} min={0} max={100000} step={0.01} onCommit={(value) => patchReceipt({ deliveryCostAmount: value })} />
             <ReceiptAmountField label="Total" value={ticket.receipt?.totalOverride} calculated={getReceiptTotal(ticket)} onCommit={(value) => patchReceipt({ totalOverride: value })} />
           </fieldset>
+          <div className="space-y-3 rounded-lg border border-white/10 p-3">
+            <ReceiptChargeEditor title="Fees" singular="Fee" lines={feeLines} defaultQuantity={ticket.seats.length} onChange={(lines) => patchReceipt({ feeLines: lines })} />
+            <ReceiptChargeEditor title="Taxes" singular="Tax" lines={taxLines} defaultQuantity={ticket.seats.length} onChange={(lines) => patchReceipt({ taxLines: lines })} />
+          </div>
           <fieldset className="flex flex-col gap-3 rounded-lg border border-white/10 p-3">
             <legend className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">Receipt disclaimer</legend>
             <Field label="Disclaimer heading" value={ticket.receipt?.disclaimerTitle ?? 'This is not a ticket'} onChange={(v) => patchReceipt({ disclaimerTitle: v })} />
@@ -745,6 +806,8 @@ export function AdminDashboard({ onBack }: { onBack: () => void }) {
         <Field label="Full name" value={profile.name} onChange={(v) => setProfile({ name: v })} />
         <Field label="Email" type="email" value={profile.email} onChange={(v) => setProfile({ email: v })} />
         <Field label="Avatar initials" value={profile.initials} onChange={(v) => setProfile({ initials: v.toUpperCase().slice(0, 3) })} />
+        <NumberField label="Account tab badge count" value={profile.accountBadgeCount} min={0} max={99} onCommit={(v) => setProfile({ accountBadgeCount: v })} />
+        <p className="-mt-2 text-sm leading-5 text-white/60">Set to 0 to hide the red badge.</p>
         <NumberField label="Past events to show in My Tickets" value={profile.pastEventsToShow} min={0} onCommit={(v) => setProfile({ pastEventsToShow: Math.max(0, Math.floor(v)) })} />
       </section>
 

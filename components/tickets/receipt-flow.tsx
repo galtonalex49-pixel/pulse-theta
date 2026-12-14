@@ -6,8 +6,9 @@ import { getTicketVenueLabel } from '@/lib/event-display'
 import {
   formatPurchaseDate,
   formatReceiptAmount,
-  getReceiptFees,
+  getReceiptFeeLines,
   getReceiptLineItems,
+  getReceiptTaxLines,
   getReceiptOrderDate,
   getReceiptSubtotal,
   getReceiptTotal,
@@ -15,6 +16,30 @@ import {
 
 function displayOrderNumber(ticket: Ticket) {
   return ticket.orderNumber.replace(/^#/, '')
+}
+
+function ReceiptChargeSection({
+  title,
+  lines,
+  ticket,
+}: {
+  title: string
+  lines: Array<{ label: string; unitAmount: number; quantity: number }>
+  ticket: Ticket
+}) {
+  return (
+    <section className="mt-5 text-xs" aria-label={title}>
+      <h2 className="mb-2 font-extrabold">{title}</h2>
+      <ul className="flex flex-col gap-2">
+        {lines.map((line, index) => (
+          <li key={`${title}-${index}`} className="flex items-start justify-between gap-3 text-[#2A2A32]">
+            <span className="min-w-0">{line.label}{line.quantity > 1 ? `: ${formatReceiptAmount(ticket, line.unitAmount)} x ${line.quantity}` : ''}</span>
+            <span className="shrink-0">{formatReceiptAmount(ticket, line.unitAmount * line.quantity)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 function formatEventDateTime(value: string) {
@@ -104,6 +129,8 @@ export function ReceiptLoading() {
 
 export function TicketReceipt({ ticket, onBack }: { ticket: Ticket; onBack: () => void }) {
   const items = getReceiptLineItems(ticket)
+  const feeLines = getReceiptFeeLines(ticket)
+  const taxLines = getReceiptTaxLines(ticket)
   const orderNumber = displayOrderNumber(ticket)
   const currencyAmount = (amount: number) => formatReceiptAmount(ticket, amount)
 
@@ -141,10 +168,14 @@ export function TicketReceipt({ ticket, onBack }: { ticket: Ticket; onBack: () =
               {items.map(({ seat, label, unitPrice }) => (
                 <li key={seat.id}>
                   <div className="flex items-start justify-between gap-3">
-                    <p className="max-w-[66%] text-xs font-extrabold uppercase leading-[1.25]">{label}</p>
+                    <p className="max-w-[66%] text-xs font-extrabold leading-[1.3]">{label}</p>
                     <p className="shrink-0 text-[13px]">{currencyAmount(unitPrice)}</p>
                   </div>
-                  <p className="mt-2 text-[11px] text-[#5C5C66]">Section {seat.section} Row {seat.row} Seat {seat.seat}</p>
+                  <dl className="mt-3 grid grid-cols-3 gap-2 text-[11px] leading-[1.35]">
+                    <div><dt className="text-[#5C5C66]">Section</dt><dd className="mt-0.5 text-[#2A2A32]">{seat.section}</dd></div>
+                    <div><dt className="text-[#5C5C66]">Row</dt><dd className="mt-0.5 text-[#2A2A32]">{seat.row}</dd></div>
+                    <div><dt className="text-[#5C5C66]">Seat</dt><dd className="mt-0.5 text-[#2A2A32]">{seat.seat}</dd></div>
+                  </dl>
                 </li>
               ))}
             </ul>
@@ -155,15 +186,14 @@ export function TicketReceipt({ ticket, onBack }: { ticket: Ticket; onBack: () =
             <span className="font-extrabold">{currencyAmount(getReceiptSubtotal(ticket))}</span>
           </div>
 
-          <section className="mt-5 text-xs" aria-label="Delivery and fees">
+          <ReceiptChargeSection title="Fees" lines={feeLines} ticket={ticket} />
+          <ReceiptChargeSection title="Taxes" lines={taxLines} ticket={ticket} />
+
+          <section className="mt-5 text-xs" aria-label="Delivery">
             <h2 className="mb-2 font-extrabold">Delivery</h2>
             <div className="flex items-center justify-between gap-4 text-[#2A2A32]">
-              <span>{ticket.receipt?.deliveryMethod || 'Mobile App Only'}</span>
-              <span className="uppercase">{ticket.receipt?.deliveryCostLabel || 'FREE'}</span>
-            </div>
-            <div className="mt-2 flex items-center justify-between gap-4 text-[#2A2A32]">
-              <span>Fees</span>
-              <span>{currencyAmount(getReceiptFees(ticket))}</span>
+              <span>{(ticket.receipt?.deliveryMethod || 'Mobile').replace(/^Mobile App Only$/, 'Mobile')}</span>
+              <span>{currencyAmount(ticket.receipt?.deliveryCostAmount ?? 0)}</span>
             </div>
           </section>
 
