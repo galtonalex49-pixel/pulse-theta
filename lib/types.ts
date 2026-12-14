@@ -38,6 +38,7 @@ export interface ReceiptChargeLine {
   label: string
   unitAmount: number
   quantity: number
+  perTicket?: boolean
 }
 
 export interface ReceiptSettings {

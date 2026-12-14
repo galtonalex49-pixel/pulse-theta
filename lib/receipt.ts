@@ -65,7 +65,7 @@ export function getReceiptLineItems(ticket: Ticket): ReceiptLineItem[] {
   return ticket.seats.map((seat) => ({
     seat,
     label: seat.ticketType || ticket.ticketTypeOverride || ticket.purchaseType,
-    unitPrice: seat.ticketPrice ?? ticket.ticketPrice ?? 0,
+    unitPrice: ticket.ticketPrice ?? 0,
   }))
 }
 
@@ -87,15 +87,31 @@ export function getReceiptSubtotal(ticket: Ticket) {
   return ticket.receipt?.subtotalOverride ?? roundReceiptAmount(getReceiptLineItems(ticket).reduce((total, item) => total + item.unitPrice, 0))
 }
 
+const DEFAULT_RECEIPT_FEE_LINES = [
+  { label: 'Facility Charge', unitAmount: 4.86, quantity: 1, perTicket: true },
+  { label: 'Service Fee', unitAmount: 104.96, quantity: 1, perTicket: true },
+  { label: 'Order Processing Fee', unitAmount: 6, quantity: 1 },
+]
+
+const DEFAULT_RECEIPT_TAX_LINES = [
+  { label: 'Service Charge Tax', unitAmount: 13.64, quantity: 1, perTicket: true },
+  { label: 'Ticket Tax', unitAmount: 46.54, quantity: 1, perTicket: true },
+]
+
+function syncPerTicketCharges(ticket: Ticket, lines: Array<{ label: string; unitAmount: number; quantity: number; perTicket?: boolean }>) {
+  return lines.map((line) => ({
+    ...line,
+    quantity: line.perTicket ? ticket.seats.length : line.quantity,
+  }))
+}
+
 export function getReceiptFeeLines(ticket: Ticket) {
-  if (ticket.receipt?.feeLines !== undefined) return ticket.receipt.feeLines
-  return ticket.serviceFee
-    ? [{ label: 'Service Fee', unitAmount: ticket.serviceFee, quantity: 1 }]
-    : []
+  const lines = ticket.receipt?.feeLines ?? DEFAULT_RECEIPT_FEE_LINES
+  return syncPerTicketCharges(ticket, lines)
 }
 
 export function getReceiptTaxLines(ticket: Ticket) {
-  return ticket.receipt?.taxLines ?? []
+  return syncPerTicketCharges(ticket, ticket.receipt?.taxLines ?? DEFAULT_RECEIPT_TAX_LINES)
 }
 
 function getChargeLinesTotal(lines: Array<{ unitAmount: number; quantity: number }>) {
