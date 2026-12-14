@@ -29,7 +29,7 @@ function ReceiptChargeSection({
 }) {
   return (
     <section className="mt-5 text-xs" aria-label={title}>
-      <h2 className="mb-2 font-extrabold">{title}</h2>
+      <h2 className="mb-2 font-semibold">{title}</h2>
       <ul className="flex flex-col gap-2">
         {lines.map((line, index) => (
           <li key={`${title}-${index}`} className="flex items-start justify-between gap-3 text-[#2A2A32]">
@@ -135,7 +135,7 @@ export function TicketReceipt({ ticket, onBack }: { ticket: Ticket; onBack: () =
   const currencyAmount = (amount: number) => formatReceiptAmount(ticket, amount)
 
   return (
-    <section className="absolute inset-0 z-40 flex flex-col bg-[#F6F6F8] text-[#141418]">
+    <section className="absolute inset-0 z-40 flex flex-col bg-[#F6F6F8] font-[Poppins] text-[#141418]">
       <header className="relative z-10 flex h-[60px] shrink-0 items-center justify-between bg-[#111114] px-4 text-white">
         <button type="button" onClick={onBack} className="flex items-center gap-1 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Back to event tickets">
           <ArrowLeft size={18} aria-hidden="true" />
@@ -168,7 +168,7 @@ export function TicketReceipt({ ticket, onBack }: { ticket: Ticket; onBack: () =
               {items.map(({ seat, label, unitPrice }) => (
                 <li key={seat.id}>
                   <div className="flex items-start justify-between gap-3">
-                    <p className="max-w-[66%] text-xs font-extrabold leading-[1.3]">{label}</p>
+                    <p className="max-w-[66%] text-xs font-normal leading-[1.3]">{label}</p>
                     <p className="shrink-0 text-[13px]">{currencyAmount(unitPrice)}</p>
                   </div>
                   <dl className="mt-3 grid grid-cols-3 gap-2 text-[11px] leading-[1.35]">
@@ -182,15 +182,15 @@ export function TicketReceipt({ ticket, onBack }: { ticket: Ticket; onBack: () =
           </section>
 
           <div className="mt-6 flex items-center justify-between bg-[#ECECEF] px-3 py-2.5 text-[13px]">
-            <span className="font-extrabold">Subtotal</span>
-            <span className="font-extrabold">{currencyAmount(getReceiptSubtotal(ticket))}</span>
+            <span className="font-semibold">Subtotal</span>
+            <span className="font-semibold">{currencyAmount(getReceiptSubtotal(ticket))}</span>
           </div>
 
           <ReceiptChargeSection title="Fees" lines={feeLines} ticket={ticket} />
           <ReceiptChargeSection title="Taxes" lines={taxLines} ticket={ticket} />
 
           <section className="mt-5 text-xs" aria-label="Delivery">
-            <h2 className="mb-2 font-extrabold">Delivery</h2>
+            <h2 className="mb-2 font-semibold">Delivery</h2>
             <div className="flex items-center justify-between gap-4 text-[#2A2A32]">
               <span>{(ticket.receipt?.deliveryMethod || 'Mobile').replace(/^Mobile App Only$/, 'Mobile')}</span>
               <span>{currencyAmount(ticket.receipt?.deliveryCostAmount ?? 0)}</span>
@@ -198,8 +198,8 @@ export function TicketReceipt({ ticket, onBack }: { ticket: Ticket; onBack: () =
           </section>
 
           <div className="mt-5 flex items-center justify-between bg-[#ECECEF] px-3 py-3 text-sm">
-            <span className="font-extrabold">Total</span>
-            <span className="font-extrabold">{currencyAmount(getReceiptTotal(ticket))}</span>
+            <span className="font-bold">Total</span>
+            <span className="font-bold">{currencyAmount(getReceiptTotal(ticket))}</span>
           </div>
 
           <hr className="my-6 border-0 border-t border-[#C8C8CC]" />

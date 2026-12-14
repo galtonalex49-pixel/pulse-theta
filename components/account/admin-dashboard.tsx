@@ -8,7 +8,7 @@ import { dateBadge, generateOrderNumber } from '@/lib/format'
 import { getCurrencyForCountry, getCurrencyPrefix } from '@/lib/currency'
 import { getTicketVenueLabel } from '@/lib/event-display'
 import type { ReceiptChargeLine, ReceiptSettings, Seat, TMEvent, Ticket } from '@/lib/types'
-import { getNewTicketPurchaseDefaults, getPurchaseDate, getReceiptOrderDate, getReceiptSubtotal, getReceiptTotal } from '@/lib/receipt'
+import { getNewTicketPurchaseDefaults, getPurchaseDate, getReceiptFeeLines, getReceiptOrderDate, getReceiptSubtotal, getReceiptTaxLines, getReceiptTotal } from '@/lib/receipt'
 import { DualTicketIcon } from '../icons'
 import { useTheme } from '@/lib/theme'
 
@@ -254,8 +254,24 @@ function ReceiptChargeEditor({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <NumberField label="Amount per charge" value={line.unitAmount} min={0} max={100000} step={0.01} onCommit={(value) => updateLine(index, { unitAmount: value })} />
-            <NumberField label="Number of charges" value={line.quantity} min={1} max={50} onCommit={(value) => updateLine(index, { quantity: value })} />
+            {line.perTicket ? (
+              <label className="flex min-h-12 flex-col justify-center gap-1 text-xs text-white/70">
+                <span className="font-bold uppercase tracking-wider text-white/55">Charge quantity</span>
+                <span>Automatically matches {defaultQuantity} ticket{defaultQuantity === 1 ? '' : 's'}</span>
+              </label>
+            ) : (
+              <NumberField label="Number of charges" value={line.quantity} min={1} max={50} onCommit={(value) => updateLine(index, { quantity: value })} />
+            )}
           </div>
+          <label className="flex items-center gap-2 text-sm text-white/75">
+            <input
+              type="checkbox"
+              checked={Boolean(line.perTicket)}
+              onChange={(event) => updateLine(index, { perTicket: event.target.checked, quantity: event.target.checked ? defaultQuantity : Math.max(1, line.quantity) })}
+              className="size-4 accent-[#0052e6]"
+            />
+            Multiply by ticket count
+          </label>
         </div>
       ))}
       {lines.length === 0 && <p className="text-xs leading-5 text-white/45">No {title.toLowerCase()} added.</p>}
@@ -561,8 +577,8 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
   const patch = (p: Partial<Ticket>) => updateTicket(ticket.id, p)
   const patchReceipt = (receiptPatch: Partial<ReceiptSettings>) =>
     patch({ receipt: { ...ticket.receipt, ...receiptPatch } })
-  const feeLines = ticket.receipt?.feeLines ?? (ticket.serviceFee ? [{ label: 'Service Fee', unitAmount: ticket.serviceFee, quantity: 1 }] : [])
-  const taxLines = ticket.receipt?.taxLines ?? []
+  const feeLines = getReceiptFeeLines(ticket)
+  const taxLines = getReceiptTaxLines(ticket)
   const newOrderNumber = () => generateOrderNumber(tickets.map((item) => item.orderNumber))
 
   const applyEvent = (event: TMEvent) => {
