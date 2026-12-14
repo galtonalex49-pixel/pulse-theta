@@ -109,6 +109,7 @@ interface Profile {
   email: string
   initials: string
   pastEventsToShow: number
+  accountBadgeCount: number
 }
 
 type AppScreen = {
@@ -206,6 +207,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     email: 'galtonalex88@gmail.com',
     initials: 'LB',
     pastEventsToShow: 10,
+    accountBadgeCount: 3,
   })
   const [accountPage, setAccountPageState] = useState<'main' | 'edit'>('main')
   const [storageReady, setStorageReady] = useState(false)
