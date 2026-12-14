@@ -34,11 +34,20 @@ export interface Seat {
   ticketPrice?: number
 }
 
+export interface ReceiptChargeLine {
+  label: string
+  unitAmount: number
+  quantity: number
+}
+
 export interface ReceiptSettings {
   orderDate?: string
   currencyPrefix?: string
   subtotalOverride?: number
+  feeLines?: ReceiptChargeLine[]
+  taxLines?: ReceiptChargeLine[]
   deliveryMethod?: string
+  deliveryCostAmount?: number
   deliveryCostLabel?: string
   totalOverride?: number
   disclaimerTitle?: string

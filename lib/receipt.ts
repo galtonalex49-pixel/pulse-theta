@@ -64,7 +64,7 @@ export function getReceiptOrderDate(ticket: Ticket) {
 export function getReceiptLineItems(ticket: Ticket): ReceiptLineItem[] {
   return ticket.seats.map((seat) => ({
     seat,
-    label: seat.ticketType || `${ticket.ticketTypeOverride || ticket.purchaseType} Seating`,
+    label: seat.ticketType || ticket.ticketTypeOverride || ticket.purchaseType,
     unitPrice: seat.ticketPrice ?? ticket.ticketPrice ?? 0,
   }))
 }
@@ -79,14 +79,39 @@ export function formatReceiptAmount(ticket: Ticket, value: number) {
   return `${getReceiptCurrencyPrefix(ticket)}${formatted}`
 }
 
+function roundReceiptAmount(value: number) {
+  return Math.round((value + Number.EPSILON) * 100) / 100
+}
+
 export function getReceiptSubtotal(ticket: Ticket) {
-  return ticket.receipt?.subtotalOverride ?? getReceiptLineItems(ticket).reduce((total, item) => total + item.unitPrice, 0)
+  return ticket.receipt?.subtotalOverride ?? roundReceiptAmount(getReceiptLineItems(ticket).reduce((total, item) => total + item.unitPrice, 0))
+}
+
+export function getReceiptFeeLines(ticket: Ticket) {
+  if (ticket.receipt?.feeLines !== undefined) return ticket.receipt.feeLines
+  return ticket.serviceFee
+    ? [{ label: 'Service Fee', unitAmount: ticket.serviceFee, quantity: 1 }]
+    : []
+}
+
+export function getReceiptTaxLines(ticket: Ticket) {
+  return ticket.receipt?.taxLines ?? []
+}
+
+function getChargeLinesTotal(lines: Array<{ unitAmount: number; quantity: number }>) {
+  return roundReceiptAmount(lines.reduce((total, line) => total + line.unitAmount * line.quantity, 0))
 }
 
 export function getReceiptFees(ticket: Ticket) {
-  return ticket.serviceFee ?? 0
+  return getChargeLinesTotal(getReceiptFeeLines(ticket))
+}
+
+export function getReceiptTaxes(ticket: Ticket) {
+  return getChargeLinesTotal(getReceiptTaxLines(ticket))
 }
 
 export function getReceiptTotal(ticket: Ticket) {
-  return ticket.receipt?.totalOverride ?? getReceiptSubtotal(ticket) + getReceiptFees(ticket)
+  return ticket.receipt?.totalOverride ?? roundReceiptAmount(
+    getReceiptSubtotal(ticket) + getReceiptFees(ticket) + getReceiptTaxes(ticket) + (ticket.receipt?.deliveryCostAmount ?? 0),
+  )
 }
