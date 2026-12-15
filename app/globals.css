@@ -459,10 +459,13 @@ html.light .trending-rank {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .transfer-spinner-ring-outer,
-  .transfer-spinner-ring-middle,
-  .transfer-spinner-ring-inner {
-    animation-duration: 3s;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -475,7 +478,7 @@ html.light {
   color-scheme: light;
   --app-background: #ffffff;
   --app-foreground: #17171a;
-  --color-tm-black: #ffffff;
+  --color-tm-black: #17171a;
 }
 
 html.light body,
@@ -499,39 +502,92 @@ html.light [class~='bg-[#16161A]'],
 html.light [class~='bg-[#1E1E24]'],
 html.light [class~='bg-[#18181d]'],
 html.light [class~='bg-[#1C1C21]'],
-html.light [class~='bg-[#25252A]'] {
+html.light [class~='bg-[#25252A]'],
+html.light [class~='bg-[#222]'],
+html.light [class~='bg-[#111215]'],
+html.light [class~='bg-[#111114]'],
+html.light [class~='bg-[#111]'],
+html.light [class~='bg-[#101010]'],
+html.light [class~='bg-[#1f1f24]'],
+html.light [class~='bg-[#18151c]'],
+html.light [class~='bg-[#1c1c1c]'],
+html.light [class~='bg-[#1a1a1d]'],
+html.light [class~='bg-[#1c1c1e]'],
+html.light [class~='bg-[#262629]'],
+html.light [class~='bg-[#262626]'],
+html.light [class~='bg-[#2a2a2a]'],
+html.light [class~='bg-[#2f2f36]'],
+html.light [class~='bg-[#141b33]'],
+html.light [class~='bg-[#161923]'] {
   background-color: #f0f0f2;
 }
 
-html.light [class~='text-white'] {
+html.light [class*='text-white'] {
   color: #17171a;
 }
 
-html.light [class~='text-white/60'],
-html.light [class~='text-white/55'],
+html.light [class*='placeholder:text-white']::placeholder {
+  color: #626269;
+  opacity: 1;
+}
+
 html.light [class~='text-white/45'],
+html.light [class~='text-white/55'],
+html.light [class~='text-white/60'],
+html.light [class~='text-white/65'],
 html.light [class~='text-white/70'],
+html.light [class~='text-white/75'],
+html.light [class~='text-white/80'],
+html.light [class~='text-white/85'],
+html.light [class~='text-white/90'],
+html.light [class~='text-[#9e9ea8]'],
+html.light [class~='text-[#9E9EA8]'],
+html.light [class~='text-[#a8a8b3]'],
+html.light [class~='text-[#c4c4ce]'],
 html.light [class~='text-[#C8C8D2]'],
 html.light [class~='text-[#D8D8E0]'],
 html.light [class~='text-[#A0A0AA]'],
 html.light [class~='text-[#B0B0BA]'],
-html.light [class~='text-[#9E9EA8]'] {
+html.light [class~='text-[#d4d4dc]'],
+html.light [class~='text-[#D4D4D8]'],
+html.light [class~='text-[#D4D4DC]'],
+html.light [class~='text-[#9CA3AF]'],
+html.light [class~='text-[#E0E0E6]'],
+html.light [class~='text-red-300'] {
   color: #626269;
 }
 
-html.light [class~='bg-tm-blue'],
-html.light [class~='bg-[#0052E6]'] {
-  color: #ffffff;
+html.light [class~='text-red-300'] {
+  color: #b42318;
 }
 
-html.light [class~='bg-tm-blue'] [class~='text-white'],
-html.light [class~='bg-[#0052E6]'] [class~='text-white'] {
+html.light [class~='bg-tm-blue'][class*='text-white'],
+html.light [class~='bg-tm-pink'][class*='text-white'],
+html.light [class~='bg-tm-purple'][class*='text-white'],
+html.light [class~='bg-[#0052E6]'][class*='text-white'],
+html.light [class~='bg-[#1769e0]'][class*='text-white'],
+html.light [class~='bg-[#d4202f]'][class*='text-white'],
+html.light [class~='bg-tm-blue'] [class*='text-white'],
+html.light [class~='bg-tm-pink'] [class*='text-white'],
+html.light [class~='bg-tm-purple'] [class*='text-white'],
+html.light [class~='bg-[#0052E6]'] [class*='text-white'],
+html.light [class~='bg-[#1769e0]'] [class*='text-white'],
+html.light [class~='bg-[#d4202f]'] [class*='text-white'] {
   color: #ffffff;
 }
 
 html.light .event-detail-screen {
   background-color: #ffffff;
   color: #17171a;
+}
+
+html.light .event-detail-screen .ticket-event-panel,
+html.light .event-detail-screen .ticket-date-tab {
+  background-color: #1c1c1e;
+}
+
+html.light .event-detail-screen .ticket-event-panel .ticket-venue-label {
+  color: #d4d4d8;
 }
 
 html.light .event-detail-screen .ticket-event-panel,

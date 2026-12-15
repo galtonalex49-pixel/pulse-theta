@@ -97,7 +97,7 @@ function SearchResults({ query, onPick }: { query: string; onPick: (e: TMEvent) 
   )
 }
 
-export function HomeTab({ isHomeLoading }: { isHomeLoading: boolean }) {
+export function HomeTab() {
   const { location, setLocationSheetOpen, setTab, browsed, browse } = useApp()
   const { locale, t } = useTranslation()
   const [query, setQuery] = useState('')
@@ -156,7 +156,7 @@ export function HomeTab({ isHomeLoading }: { isHomeLoading: boolean }) {
     }
   }, [data, browsed])
 
-  const showSkeleton = isHomeLoading || isLoading
+  const showSkeleton = isLoading
 
   return (
     <div className="relative mx-auto h-full w-full max-w-[430px] overflow-x-hidden overflow-y-auto pb-[190px] pt-[max(env(safe-area-inset-top),16px)]">

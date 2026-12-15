@@ -119,7 +119,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
   const template = defaultTransferTemplate
 
   useEffect(() => {
-    const timeout = setTimeout(() => setStep('auth'), 2600)
+    const timeout = setTimeout(() => setStep('auth'), 900)
     return () => clearTimeout(timeout)
   }, [])
 

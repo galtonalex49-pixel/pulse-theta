@@ -95,7 +95,7 @@ function ToggleRow({
         }`}
       >
         <span
-          className={`absolute top-[3px] size-6 rounded-full bg-white shadow transition-all ${
+          className={`absolute top-[3px] size-6 rounded-full bg-white shadow transition-[left] duration-150 ease-out ${
             checked ? 'left-[25px]' : 'left-[3px]'
           }`}
         />

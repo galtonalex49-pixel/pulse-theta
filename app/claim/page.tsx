@@ -28,16 +28,19 @@ function ClaimContent() {
   const [approvalOpen, setApprovalOpen] = useState(false)
 
   useEffect(() => {
-    if (!token) return
-    const timer = window.setTimeout(() => setLoading(false), 2000)
+    if (!token) {
+      setError('This transfer link is invalid or expired.')
+      setLoading(false)
+      return
+    }
     fetch(`/api/transfer/claim?token=${encodeURIComponent(token)}`)
       .then(async (response) => {
         const data = await response.json()
         if (!response.ok) throw new Error(data.error)
         setTransfer(data)
+        setLoading(false)
       })
       .catch((reason) => { setError(reason.message); setLoading(false) })
-    return () => window.clearTimeout(timer)
   }, [token])
 
   const accept = async () => {
