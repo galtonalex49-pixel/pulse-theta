@@ -210,7 +210,7 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
 
   useEffect(() => {
     if (screen !== 'loading') return
-    const timer = window.setTimeout(() => setScreen('receipt'), 2800)
+    const timer = window.setTimeout(() => setScreen('receipt'), 1000)
     return () => window.clearTimeout(timer)
   }, [screen])
 

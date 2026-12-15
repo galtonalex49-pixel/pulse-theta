@@ -90,7 +90,7 @@ export function LocationSheet() {
       <div
         aria-hidden="true"
         onClick={close}
-        className={`absolute inset-0 z-40 bg-black/60 transition-opacity duration-300 ${
+        className={`absolute inset-0 z-40 bg-black/60 transition-opacity duration-200 ${
           locationSheetOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
@@ -99,7 +99,7 @@ export function LocationSheet() {
         aria-modal="true"
         aria-label={t('changeLocation')}
         aria-hidden={!locationSheetOpen}
-        className={`absolute inset-x-0 bottom-0 z-50 flex h-[88%] flex-col rounded-t-[28px] bg-[#222] transition-transform duration-300 ease-out ${
+        className={`absolute inset-x-0 bottom-0 z-50 flex h-[88%] flex-col rounded-t-[28px] bg-[#222] transition-transform duration-200 ease-out ${
           locationSheetOpen ? 'translate-y-0' : 'translate-y-full'
         }`}
       >

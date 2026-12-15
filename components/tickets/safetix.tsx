@@ -70,7 +70,7 @@ function SeatSlide({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][num
             <div className="flex items-center justify-between gap-3">
               <p className="min-w-0 flex-1 text-center text-[14px] font-semibold leading-5">{t('screenshotsWarning')}</p>
               <button type="button" aria-label={t('refreshBarcode')} onClick={() => setRefreshes((r) => r + 1)} className="shrink-0 text-white">
-                <RefreshCw size={30} className="transition-transform duration-500" style={{ transform: `rotate(${refreshes * 360}deg)` }} />
+                <RefreshCw size={30} className="transition-transform duration-300 ease-out" style={{ transform: `rotate(${refreshes * 360}deg)` }} />
               </button>
             </div>
             <div className="relative mt-5 overflow-hidden px-1">
