@@ -36,8 +36,8 @@ function TabIcon({ id, active }: { id: TabId; active: boolean }) {
   )
 }
 
-export function BottomNav() {
-  const { tab, setTab, profile } = useApp()
+export function BottomNav({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
+  const { tab, profile } = useApp()
   const { t } = useTranslation()
   const labels: Record<TabId, string> = {
     home: t('home'),
@@ -56,7 +56,7 @@ export function BottomNav() {
           <button
             key={t.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => onNavigate(t.id)}
             aria-current={active ? 'page' : undefined}
             aria-label={`${labels[t.id]}${t.id === 'account' && profile.accountBadgeCount > 0 ? `, ${profile.accountBadgeCount} notifications` : ''}`}
             className={`flex min-w-0 flex-1 basis-0 flex-col items-center justify-center px-1 py-1 text-xs leading-[15px] ${

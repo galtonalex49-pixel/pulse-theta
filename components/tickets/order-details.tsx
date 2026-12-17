@@ -9,8 +9,11 @@ import {
   EllipsisVertical,
   RefreshCw,
   Share,
+  Pencil,
+  Trash2,
 } from 'lucide-react'
 import { useApp } from '@/lib/store'
+import { getCurrencyPrefix } from '@/lib/currency'
 import { useTranslation } from '@/lib/use-translation'
 import { dateBadge } from '@/lib/format'
 import { getTicketVenueLabel } from '@/lib/event-display'
@@ -71,6 +74,7 @@ function StickyHeader({ ticket, scrolled }: { ticket: Ticket; scrolled: boolean 
 
 function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][number] }) {
   const { t } = useTranslation()
+  const { openListingPrice, updateTicket } = useApp()
   const isGeneralAdmission = ticket.ticketFormat === 'general_admission'
   const transferStatus = seat.transferStatus.startsWith('Transfer Pending: ')
     ? t('transferPending', { name: seat.transferStatus.slice('Transfer Pending: '.length) })
@@ -78,30 +82,30 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
       ? t('transferAccepted', { name: seat.transferStatus.slice('Transfer Accepted: '.length) })
       : seat.transferStatus
   return (
-    <li className="ticket-info-card mx-4 mb-3 overflow-hidden rounded-none">
-      <div className="ticket-info-type bg-[#262629] px-4 py-3.5 text-[15px] font-extrabold leading-5 text-white">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
+    <li className="ticket-info-card mx-2 mb-3 overflow-hidden rounded-none">
+      <div className="ticket-info-type bg-[#222222] px-4 py-3.5 text-[15px] font-extrabold leading-5 text-[#D1D1D1]">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
       <div role="separator" aria-orientation="horizontal" className="ticket-info-divider h-px w-full" />
       {isGeneralAdmission ? (
-        <div className="ticket-info-seats grid grid-cols-[3fr_2fr] items-center gap-3 bg-[#1A1A1D] px-4 py-3.5">
+        <div className="ticket-info-seats grid grid-cols-[3fr_2fr] items-center gap-3 bg-[#222222] px-4 py-5">
           <div className="min-w-0 text-left">
-            <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
-            <p className="ticket-info-value mt-0.5 break-words text-[16px] font-black uppercase leading-5 text-white">{seat.section}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('section')}</p>
+            <p className="ticket-info-value mt-1 break-words text-[16px] font-black uppercase leading-5 text-[#D1D1D1]">{seat.section}</p>
           </div>
           <p className="min-w-0 truncate whitespace-nowrap text-right text-[14px] font-black uppercase leading-5 tracking-wide text-white">GENERAL ADMISSION</p>
         </div>
       ) : (
-        <div className="ticket-info-seats grid grid-cols-3 bg-[#1A1A1D] px-4 py-3.5">
+        <div className="ticket-info-seats grid grid-cols-3 bg-[#222222] px-4 py-5">
           <div className="min-w-0 text-left">
-            <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
-            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('section')}</p>
+            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
           </div>
           <div className="min-w-0 text-center">
-            <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('row')}</p>
-            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.row}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('row')}</p>
+            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-[#D1D1D1]">{seat.row}</p>
           </div>
           <div className="min-w-0 text-right">
-            <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('seat')}</p>
-            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.seat}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('seat')}</p>
+            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-[#D1D1D1]">{seat.seat}</p>
           </div>
         </div>
       )}
@@ -111,6 +115,22 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
             <ArrowUpRight size={24} className="text-white" aria-hidden="true" />
           </span>
           <p className="min-w-0 truncate text-[22px] font-semibold">{transferStatus}</p>
+        </div>
+      )}
+      {ticket.listingEnabled && (
+        <div className="flex min-h-[52px] items-center gap-2 border border-[#29292C] bg-[#111111] px-3 py-1.5 text-white">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#686868]" aria-hidden="true">
+            <RefreshCw size={19} />
+          </span>
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <p className="truncate text-sm">Listed for: {getCurrencyPrefix(ticket.currency)}{(ticket.listingPrice ?? ticket.ticketPrice ?? 360).toFixed(2)}</p>
+            <button type="button" onClick={() => openListingPrice(ticket.id)} aria-label={`Edit listed price for ${ticket.artist}, seat ${seat.seat}`} className="flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <Pencil size={20} aria-hidden="true" />
+            </button>
+          </div>
+          <button type="button" onClick={() => updateTicket(ticket.id, { listingEnabled: false })} aria-label={`Turn off listing for ${ticket.artist}`} className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <Trash2 size={20} aria-hidden="true" />
+          </button>
         </div>
       )}
     </li>

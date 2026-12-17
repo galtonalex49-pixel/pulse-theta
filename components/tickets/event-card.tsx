@@ -1,6 +1,6 @@
 import { dateBadge } from '@/lib/format'
-import type { Ticket } from '@/lib/types'
 import { getTicketVenueLabel } from '@/lib/event-display'
+import type { Ticket } from '@/lib/types'
 import { DualTicketIcon } from '../icons'
 import { useTranslation } from '@/lib/use-translation'
 

@@ -78,6 +78,8 @@ export interface Ticket {
   ticketTypeOverride?: string
   ticketFormat?: 'reserved' | 'general_admission'
   badgeText?: string
+  listingEnabled?: boolean
+  listingPrice?: number
   purchaseDate?: string
   ticketPrice?: number
   serviceFee?: number

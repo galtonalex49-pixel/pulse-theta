@@ -1,6 +1,8 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { AppProvider, useApp } from '@/lib/store'
+import type { TabId } from '@/lib/types'
 import { useTranslation } from '@/lib/use-translation'
 import { BottomNav } from './bottom-nav'
 import { HomeTab } from './home/home-tab'
@@ -9,6 +11,7 @@ import { WatchlistTab } from './watchlist/watchlist-tab'
 import { MyTicketsTab } from './tickets/my-tickets-tab'
 import { AccountTab } from './account/account-tab'
 import { ThemeProvider } from '@/lib/theme'
+import { HomeSkeleton } from './home/home-skeleton'
 
 function ActiveTab() {
   const { tab } = useApp()
@@ -26,15 +29,33 @@ function ActiveTab() {
 
 function AppContent() {
   const { locale } = useTranslation()
-  const { tab, ticketView } = useApp()
+  const { tab, ticketView, location, setTab } = useApp()
+  const [loadingTab, setLoadingTab] = useState<TabId | null>(null)
+  const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const immersiveTicketView = tab === 'tickets' && ticketView.view !== 'landing'
+
+  useEffect(() => () => {
+    if (loadingTimer.current) clearTimeout(loadingTimer.current)
+  }, [])
+
+  const navigateTab = (next: TabId) => {
+    if (loadingTimer.current) clearTimeout(loadingTimer.current)
+    if (next === 'home') {
+      setLoadingTab(next)
+      loadingTimer.current = setTimeout(() => setLoadingTab(null), 600)
+    } else {
+      setLoadingTab(null)
+    }
+
+    setTab(next)
+  }
 
   return (
     <div lang={locale} dir={locale.startsWith('ar') ? 'rtl' : 'ltr'} className="relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-tm-black">
       <main className={`relative min-h-0 flex-1 ${immersiveTicketView ? '' : 'pb-[76px]'}`}>
-        <ActiveTab />
+        {loadingTab === tab && tab === 'home' ? <HomeSkeleton city={location.name} /> : <ActiveTab />}
       </main>
-      {!immersiveTicketView && <BottomNav />}
+      {!immersiveTicketView && <BottomNav onNavigate={navigateTab} />}
       <LocationSheet />
     </div>
   )
