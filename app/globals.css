@@ -754,7 +754,7 @@ html[data-font-family='poppins'] *::after {
 }
 
 .event-detail-screen .ticket-info-divider {
-  background-color: #70707a;
+  background-color: #111111;
 }
 
 html.light .event-detail-screen .ticket-info-divider {

@@ -82,30 +82,30 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
       ? t('transferAccepted', { name: seat.transferStatus.slice('Transfer Accepted: '.length) })
       : seat.transferStatus
   return (
-    <li className="ticket-info-card mx-4 mb-3 overflow-hidden rounded-none">
-      <div className="ticket-info-type bg-[#262629] px-4 py-3.5 text-[15px] font-extrabold leading-5 text-white">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
+    <li className="ticket-info-card mx-2 mb-3 overflow-hidden rounded-none">
+      <div className="ticket-info-type bg-[#222222] px-4 py-3.5 text-[15px] font-extrabold leading-5 text-[#D1D1D1]">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
       <div role="separator" aria-orientation="horizontal" className="ticket-info-divider h-px w-full" />
       {isGeneralAdmission ? (
-        <div className="ticket-info-seats grid grid-cols-[3fr_2fr] items-center gap-3 bg-[#1A1A1D] px-4 py-3.5">
+        <div className="ticket-info-seats grid grid-cols-[3fr_2fr] items-center gap-3 bg-[#222222] px-4 py-5">
           <div className="min-w-0 text-left">
-            <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
-            <p className="ticket-info-value mt-0.5 break-words text-[16px] font-black uppercase leading-5 text-white">{seat.section}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('section')}</p>
+            <p className="ticket-info-value mt-1 break-words text-[16px] font-black uppercase leading-5 text-[#D1D1D1]">{seat.section}</p>
           </div>
           <p className="min-w-0 truncate whitespace-nowrap text-right text-[14px] font-black uppercase leading-5 tracking-wide text-white">GENERAL ADMISSION</p>
         </div>
       ) : (
         <div className="ticket-info-seats grid grid-cols-3 bg-[#222222] px-4 py-5">
           <div className="min-w-0 text-left">
-            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#C8C8CC]">{t('section')}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('section')}</p>
             <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
           </div>
           <div className="min-w-0 text-center">
-            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#C8C8CC]">{t('row')}</p>
-            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-white">{seat.row}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('row')}</p>
+            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-[#D1D1D1]">{seat.row}</p>
           </div>
           <div className="min-w-0 text-right">
-            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#C8C8CC]">{t('seat')}</p>
-            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-white">{seat.seat}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('seat')}</p>
+            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-[#D1D1D1]">{seat.seat}</p>
           </div>
         </div>
       )}
