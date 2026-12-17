@@ -94,18 +94,18 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
           <p className="min-w-0 truncate whitespace-nowrap text-right text-[14px] font-black uppercase leading-5 tracking-wide text-white">GENERAL ADMISSION</p>
         </div>
       ) : (
-        <div className="ticket-info-seats grid grid-cols-3 bg-[#1A1A1D] px-4 py-3.5">
+        <div className="ticket-info-seats grid grid-cols-3 bg-[#222222] px-4 py-5">
           <div className="min-w-0 text-left">
-            <p className="ticket-info-label text-[11px] font-extrabold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('section')}</p>
-            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#C8C8CC]">{t('section')}</p>
+            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-white">{seat.section}</p>
           </div>
           <div className="min-w-0 text-center">
-            <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('row')}</p>
-            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.row}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#C8C8CC]">{t('row')}</p>
+            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-white">{seat.row}</p>
           </div>
           <div className="min-w-0 text-right">
-            <p className="ticket-info-label text-[11px] font-bold uppercase leading-4 tracking-wide text-[#9CA3AF]">{t('seat')}</p>
-            <p className="ticket-info-value mt-0.5 truncate text-[16px] font-black leading-5 text-white">{seat.seat}</p>
+            <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#C8C8CC]">{t('seat')}</p>
+            <p className="ticket-info-value mt-1 truncate text-[16px] font-black leading-5 text-white">{seat.seat}</p>
           </div>
         </div>
       )}
@@ -118,16 +118,18 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
         </div>
       )}
       {ticket.listingEnabled && (
-        <div className="flex min-h-12 items-center gap-2 bg-[#262629] px-3 py-2 text-white">
+        <div className="flex min-h-[52px] items-center gap-2 border border-[#29292C] bg-[#111111] px-3 py-1.5 text-white">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#686868]" aria-hidden="true">
-            <RefreshCw size={17} />
+            <RefreshCw size={19} />
           </span>
-          <p className="min-w-0 flex-1 text-sm">Listed for: {getCurrencyPrefix(ticket.currency)}{(ticket.listingPrice ?? ticket.ticketPrice ?? 360).toFixed(2)}</p>
-          <button type="button" onClick={() => openListingPrice(ticket.id)} aria-label={`Edit listed price for ${ticket.artist}, seat ${seat.seat}`} className="flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-            <Pencil size={19} aria-hidden="true" />
-          </button>
-          <button type="button" onClick={() => updateTicket(ticket.id, { listingEnabled: false })} aria-label={`Turn off listing for ${ticket.artist}`} className="flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-            <Trash2 size={19} aria-hidden="true" />
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <p className="truncate text-sm">Listed for: {getCurrencyPrefix(ticket.currency)}{(ticket.listingPrice ?? ticket.ticketPrice ?? 360).toFixed(2)}</p>
+            <button type="button" onClick={() => openListingPrice(ticket.id)} aria-label={`Edit listed price for ${ticket.artist}, seat ${seat.seat}`} className="flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <Pencil size={20} aria-hidden="true" />
+            </button>
+          </div>
+          <button type="button" onClick={() => updateTicket(ticket.id, { listingEnabled: false })} aria-label={`Turn off listing for ${ticket.artist}`} className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <Trash2 size={20} aria-hidden="true" />
           </button>
         </div>
       )}
