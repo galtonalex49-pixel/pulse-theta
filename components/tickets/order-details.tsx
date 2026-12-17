@@ -9,8 +9,11 @@ import {
   EllipsisVertical,
   RefreshCw,
   Share,
+  Pencil,
+  Trash2,
 } from 'lucide-react'
 import { useApp } from '@/lib/store'
+import { getCurrencyPrefix } from '@/lib/currency'
 import { useTranslation } from '@/lib/use-translation'
 import { dateBadge } from '@/lib/format'
 import { getTicketVenueLabel } from '@/lib/event-display'
@@ -71,6 +74,7 @@ function StickyHeader({ ticket, scrolled }: { ticket: Ticket; scrolled: boolean 
 
 function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][number] }) {
   const { t } = useTranslation()
+  const { openListingPrice, updateTicket } = useApp()
   const isGeneralAdmission = ticket.ticketFormat === 'general_admission'
   const transferStatus = seat.transferStatus.startsWith('Transfer Pending: ')
     ? t('transferPending', { name: seat.transferStatus.slice('Transfer Pending: '.length) })
@@ -111,6 +115,20 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
             <ArrowUpRight size={24} className="text-white" aria-hidden="true" />
           </span>
           <p className="min-w-0 truncate text-[22px] font-semibold">{transferStatus}</p>
+        </div>
+      )}
+      {ticket.listingEnabled && (
+        <div className="flex min-h-12 items-center gap-2 bg-[#262629] px-3 py-2 text-white">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#686868]" aria-hidden="true">
+            <RefreshCw size={17} />
+          </span>
+          <p className="min-w-0 flex-1 text-sm">Listed for: {getCurrencyPrefix(ticket.currency)}{(ticket.listingPrice ?? ticket.ticketPrice ?? 360).toFixed(2)}</p>
+          <button type="button" onClick={() => openListingPrice(ticket.id)} aria-label={`Edit listed price for ${ticket.artist}, seat ${seat.seat}`} className="flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <Pencil size={19} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => updateTicket(ticket.id, { listingEnabled: false })} aria-label={`Turn off listing for ${ticket.artist}`} className="flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <Trash2 size={19} aria-hidden="true" />
+          </button>
         </div>
       )}
     </li>

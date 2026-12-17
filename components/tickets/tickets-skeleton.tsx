@@ -2,6 +2,22 @@
 
 import { Skeleton } from '@/components/ui/skeleton'
 
+export function TicketDetailsSkeleton() {
+  return (
+    <div role="status" aria-label="Loading ticket details" aria-busy="true" className="h-full overflow-hidden bg-black px-2">
+      <span className="sr-only">Loading ticket details</span>
+      <div aria-hidden="true" className="flex h-full flex-col gap-4 overflow-hidden px-2 pt-4">
+        <Skeleton className="aspect-[16/9] w-full rounded-none bg-white/[0.14]" />
+        <Skeleton className="h-20 w-full rounded-none bg-white/[0.12]" />
+        <Skeleton className="h-14 w-full rounded-none bg-white/[0.14]" />
+        <div className="grid grid-cols-2 gap-3"><Skeleton className="h-11 bg-white/[0.12]" /><Skeleton className="h-11 bg-white/[0.12]" /></div>
+        <Skeleton className="h-16 w-full rounded-none bg-white/[0.12]" />
+        {[0, 1].map((item) => <Skeleton key={item} className="h-24 w-full rounded-none bg-white/[0.14]" />)}
+      </div>
+    </div>
+  )
+}
+
 export function TicketsSkeleton() {
   return (
     <div role="status" aria-label="Loading your tickets" aria-busy="true" className="h-full overflow-hidden bg-[#0a0a0c] pb-6">
