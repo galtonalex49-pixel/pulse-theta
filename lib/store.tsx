@@ -142,6 +142,8 @@ interface AppState {
   ticketView: { view: TicketView; id: string | null }
   openDetails: (id: string) => void
   openSafetix: (id: string) => void
+  openListingPrice: (id: string) => void
+  listingEditorTicketId: string | null
   backToLanding: () => void
 
   watchlist: TMEvent[]
@@ -196,6 +198,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     view: 'landing',
     id: null,
   })
+  const [listingEditorTicketId, setListingEditorTicketId] = useState<string | null>(null)
 
   const [deletedTicket, setDeletedTicket] = useState<{ ticket: Ticket; index: number } | null>(null)
   const [watchlist, setWatchlist] = useState<TMEvent[]>([])
@@ -266,11 +269,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const savedCity = localStorage.getItem(HOME_CITY_STORAGE_KEY)
       const saved = localStorage.getItem('ticketmaster-app-state')
       if (saved) {
-        const parsed = JSON.parse(saved) as Partial<{ tickets: Ticket[]; profile: Profile; location: City; recentLocations: City[]; defaultTransferTemplate: TransferTemplate; mapStyle: 'osm' | 'google' }>
+        const parsed = JSON.parse(saved) as Partial<{ tickets: Ticket[]; profile: Profile; location: City; recentLocations: City[]; defaultTransferTemplate: TransferTemplate; mapStyle: 'osm' | 'google'; watchlist: TMEvent[]; favorites: TMEvent[]; browsed: TMEvent[] }>
         if (Array.isArray(parsed.tickets)) setTickets(migrateLegacyOrderNumbers(parsed.tickets))
         if (parsed.profile) setProfileState((prev) => ({ ...prev, ...parsed.profile }))
         if (parsed.location) setLocation(parsed.location)
         if (Array.isArray(parsed.recentLocations)) setRecentLocations(parsed.recentLocations)
+        if (Array.isArray(parsed.watchlist)) setWatchlist(parsed.watchlist)
+        if (Array.isArray(parsed.favorites)) setFavorites(parsed.favorites)
+        if (Array.isArray(parsed.browsed)) setBrowsed(parsed.browsed)
         if (parsed.defaultTransferTemplate === 'a' || parsed.defaultTransferTemplate === 'b') {
           setDefaultTransferTemplate(parsed.defaultTransferTemplate)
         }
@@ -294,9 +300,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!storageReady) return
-    localStorage.setItem('ticketmaster-app-state', JSON.stringify({ tickets, profile, location, recentLocations, defaultTransferTemplate, mapStyle }))
-    localStorage.setItem(HOME_CITY_STORAGE_KEY, JSON.stringify(location))
-  }, [tickets, profile, location, recentLocations, defaultTransferTemplate, mapStyle, storageReady])
+    try {
+      localStorage.setItem('ticketmaster-app-state', JSON.stringify({ tickets, profile, location, recentLocations, defaultTransferTemplate, mapStyle, watchlist, favorites, browsed }))
+      localStorage.setItem(HOME_CITY_STORAGE_KEY, JSON.stringify(location))
+    } catch {
+      // Keep the current session usable if device storage is unavailable or full.
+    }
+  }, [tickets, profile, location, recentLocations, defaultTransferTemplate, mapStyle, watchlist, favorites, browsed, storageReady])
 
   const setTab = useCallback((next: TabId) => {
     const current = currentScreenRef.current
@@ -427,6 +437,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const openSafetix = useCallback((id: string) => {
     navigateTo({ ...currentScreenRef.current, tab: 'tickets', ticketView: { view: 'safetix', id } })
   }, [navigateTo])
+  const openListingPrice = useCallback((id: string) => {
+    setListingEditorTicketId(id)
+    navigateTo({ ...currentScreenRef.current, tab: 'account', accountPage: 'edit' })
+  }, [navigateTo])
   const backToLanding = useCallback(() => {
     if (currentScreenRef.current.ticketView.view !== 'landing') goBack()
   }, [goBack])
@@ -468,6 +482,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ticketView,
     openDetails,
     openSafetix,
+    openListingPrice,
+    listingEditorTicketId,
     backToLanding,
     watchlist,
     toggleWatchlist,

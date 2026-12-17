@@ -551,10 +551,10 @@ function SeatEditor({ ticket, seat, onChange }: { ticket: Ticket; seat: Seat; on
   )
 }
 
-function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: boolean }) {
+function TicketEditor({ ticket, defaultOpen, defaultTab = 'event' }: { ticket: Ticket; defaultOpen: boolean; defaultTab?: 'event' | 'ticket' | 'receipt' | 'listing' | 'price' }) {
   const { updateTicket, deleteTicket, tickets } = useApp()
   const [open, setOpen] = useState(defaultOpen)
-  const [activeTab, setActiveTab] = useState<'event' | 'ticket' | 'receipt'>('event')
+  const [activeTab, setActiveTab] = useState<'event' | 'ticket' | 'receipt' | 'listing' | 'price'>(defaultTab)
   const patch = (p: Partial<Ticket>) => updateTicket(ticket.id, p)
   const patchReceipt = (receiptPatch: Partial<ReceiptSettings>) =>
     patch({ receipt: { ...ticket.receipt, ...receiptPatch } })
@@ -650,11 +650,13 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
 
       {open && (
         <div className="border-t border-white/10 px-4 pb-5 pt-4">
-          <div role="tablist" aria-label={`Edit ${ticket.artist || 'ticket'} details`} className="mb-4 grid grid-cols-3 gap-2">
+          <div role="tablist" aria-label={`Edit ${ticket.artist || 'ticket'} details`} className="mb-4 grid grid-cols-2 gap-2">
             {([
               ['event', 'Event & venue'],
               ['ticket', 'Ticket details'],
               ['receipt', 'Fees & receipt'],
+              ['listing', 'Listing'],
+              ['price', 'Listing price'],
             ] as const).map(([tab, label]) => (
               <button key={tab} type="button" role="tab" id={`${ticket.id}-${tab}-tab`} aria-selected={activeTab === tab} aria-controls={`${ticket.id}-${tab}-panel`} onClick={() => setActiveTab(tab)} className={`min-h-11 rounded-md border px-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tm-blue-light ${activeTab === tab ? 'border-tm-blue bg-tm-blue/20 text-white' : 'border-white/15 text-white/65 hover:border-white/35 hover:text-white'}`}>
                 {label}
@@ -702,6 +704,32 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
             </fieldset>
           </section>
 
+          <section role="tabpanel" id={`${ticket.id}-listing-panel`} aria-labelledby={`${ticket.id}-listing-tab`} hidden={activeTab !== 'listing'} className={activeTab === 'listing' ? 'flex flex-col gap-4' : 'hidden'}>
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-[#1a1a1a] p-4">
+              <div className="min-w-0">
+                <h4 className="text-sm font-extrabold">Show listing below this ticket</h4>
+                <p className="mt-1 text-xs leading-5 text-white/55">When ON, each seat and its listed price appears beneath the ticket card.</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(ticket.listingEnabled)}
+                aria-label={`${ticket.artist || 'Ticket'} listing display`}
+                onClick={() => patch({ listingEnabled: !ticket.listingEnabled })}
+                className={`flex h-10 w-[82px] shrink-0 items-center rounded-full px-1 text-xs font-extrabold transition-colors ${ticket.listingEnabled ? 'justify-end bg-tm-blue' : 'justify-start bg-[#5d5d5d]'}`}
+              >
+                {!ticket.listingEnabled && <span className="pl-3 pr-2 text-white/90">OFF</span>}
+                <span className="size-8 shrink-0 rounded-full bg-white" />
+                {ticket.listingEnabled && <span className="order-first pl-3 pr-2 text-white">ON</span>}
+              </button>
+            </div>
+          </section>
+
+          <section role="tabpanel" id={`${ticket.id}-price-panel`} aria-labelledby={`${ticket.id}-price-tab`} hidden={activeTab !== 'price'} className={activeTab === 'price' ? 'flex flex-col gap-4' : 'hidden'}>
+            <NumberField label="Listed price per seat" value={ticket.listingPrice ?? ticket.ticketPrice ?? 360} min={0} max={100000} step={0.01} onCommit={(value) => patch({ listingPrice: value })} />
+            <p className="text-xs leading-5 text-white/55">This amount is shown for each seat when the listing display is ON.</p>
+          </section>
+
           <section role="tabpanel" id={`${ticket.id}-receipt-panel`} aria-labelledby={`${ticket.id}-receipt-tab`} hidden={activeTab !== 'receipt'} className={activeTab === 'receipt' ? 'flex flex-col gap-4' : 'hidden'}>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Currency code" value={ticket.currency ?? 'USD'} onChange={(value) => {
@@ -745,7 +773,7 @@ function TicketEditor({ ticket, defaultOpen }: { ticket: Ticket; defaultOpen: bo
 }
 
 export function AdminDashboard({ onBack }: { onBack: () => void }) {
-  const { tickets, addTicket, moveTicket, profile, setProfile, deletedTicket, undoDelete, dismissDeletedTicket, mapStyle, setMapStyle } = useApp()
+  const { tickets, addTicket, moveTicket, profile, setProfile, deletedTicket, undoDelete, dismissDeletedTicket, mapStyle, setMapStyle, listingEditorTicketId } = useApp()
   const { theme, toggleTheme } = useTheme()
   const [newestId, setNewestId] = useState<string | null>(null)
 
@@ -754,6 +782,11 @@ export function AdminDashboard({ onBack }: { onBack: () => void }) {
     const timeout = setTimeout(dismissDeletedTicket, UNDO_WINDOW_MS)
     return () => clearTimeout(timeout)
   }, [deletedTicket, dismissDeletedTicket])
+
+  useEffect(() => {
+    if (!listingEditorTicketId) return
+    document.getElementById(`${listingEditorTicketId}-price-tab`)?.scrollIntoView({ block: 'center' })
+  }, [listingEditorTicketId])
 
   return (
     <div lang="en" dir="ltr" className="h-full overflow-y-auto pb-28 pt-[max(env(safe-area-inset-top),16px)]">
@@ -831,7 +864,7 @@ export function AdminDashboard({ onBack }: { onBack: () => void }) {
                     <button type="button" aria-label={`Move ${t.artist} down`} disabled={index === tickets.length - 1} onClick={() => moveTicket(t.id, 'down')} className="rounded-md border border-white/15 p-2 disabled:opacity-30"><ArrowDown size={16} /></button>
                   </div>
                 </div>
-                <TicketEditor ticket={t} defaultOpen={t.id === newestId} />
+                <TicketEditor ticket={t} defaultOpen={t.id === newestId || t.id === listingEditorTicketId} defaultTab={t.id === listingEditorTicketId ? 'price' : 'event'} />
               </div>
             ))}
           </div>
