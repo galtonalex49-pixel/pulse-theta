@@ -82,16 +82,16 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
       ? t('transferAccepted', { name: seat.transferStatus.slice('Transfer Accepted: '.length) })
       : seat.transferStatus
   return (
-    <li className="ticket-info-card mx-2 mb-3 overflow-hidden rounded-none">
+    <li className="ticket-info-card mx-1.5 mb-3 overflow-hidden rounded-none">
       <div className="ticket-info-type bg-[#222222] px-4 py-3.5 text-[15px] font-extrabold leading-5 text-[#D1D1D1]">{ticket.ticketTypeOverride || ticket.purchaseType}</div>
-      <div role="separator" aria-orientation="horizontal" className="ticket-info-divider h-px w-full" />
+      <div role="separator" aria-orientation="horizontal" className="ticket-info-divider h-[3px] w-full" />
       {isGeneralAdmission ? (
         <div className="ticket-info-seats grid grid-cols-[3fr_2fr] items-center gap-3 bg-[#222222] px-4 py-5">
           <div className="min-w-0 text-left">
             <p className="ticket-info-label text-[13px] font-extrabold uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('section')}</p>
             <p className="ticket-info-value mt-1 break-words text-[16px] font-black uppercase leading-5 text-[#D1D1D1]">{seat.section}</p>
           </div>
-          <p className="min-w-0 truncate whitespace-nowrap text-right text-[14px] font-black uppercase leading-5 tracking-wide text-white">GENERAL ADMISSION</p>
+          <p className="ticket-info-value min-w-0 truncate whitespace-nowrap text-right text-[14px] font-black uppercase leading-5 tracking-wide text-[#D1D1D1]">GENERAL ADMISSION</p>
         </div>
       ) : (
         <div className="ticket-info-seats grid grid-cols-3 bg-[#222222] px-4 py-5">
@@ -118,8 +118,8 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
         </div>
       )}
       {ticket.listingEnabled && (
-        <div className="flex min-h-[52px] items-center gap-2 border border-[#29292C] bg-[#111111] px-3 py-1.5 text-white">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#686868]" aria-hidden="true">
+        <div className="listing-info-row flex min-h-[52px] items-center gap-2 border border-[#29292C] bg-[#111111] px-3 py-1.5 text-white">
+          <span className="listing-refresh-control flex size-8 shrink-0 items-center justify-center rounded-full bg-[#686868]" aria-hidden="true">
             <RefreshCw size={19} />
           </span>
           <div className="flex min-w-0 flex-1 items-center gap-2">
