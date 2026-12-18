@@ -758,5 +758,28 @@ html[data-font-family='poppins'] *::after {
 }
 
 html.light .event-detail-screen .ticket-info-divider {
+  background-color: #d1d1d4;
+}
+
+html.light .event-detail-screen .listing-info-row {
+  background-color: #ffffff;
+  border-color: #dedee1;
+  color: #17171a;
+}
+
+html.light .event-detail-screen .listing-refresh-control {
   background-color: #9ca3af;
+  color: #ffffff;
+}
+
+html.light .event-detail-screen .listing-info-row button {
+  color: #17171a;
+}
+
+html.light .event-detail-screen .listing-info-row button:hover {
+  background-color: #e5e7eb;
+}
+
+html.light .event-detail-screen .listing-info-row button:focus-visible {
+  --tw-ring-color: #17171a;
 }
