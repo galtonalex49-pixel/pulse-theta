@@ -302,6 +302,10 @@ h6 {
 }
 
 :root {
+  --skeleton-base: #242424;
+  --skeleton-highlight: rgb(255 255 255 / 18%);
+  --skeleton-background: #101010;
+  --skeleton-media-base: #000000;
   --home-card: #17171b;
   --home-info: #1a1a1e;
   --home-row: #111215;
@@ -316,6 +320,10 @@ h6 {
 }
 
 html.light {
+  --skeleton-base: #e7e7e9;
+  --skeleton-highlight: rgb(255 255 255 / 85%);
+  --skeleton-background: #ffffff;
+  --skeleton-media-base: #e7e7e9;
   --home-card: #ffffff;
   --home-info: #ffffff;
   --home-row: #ffffff;
@@ -357,6 +365,32 @@ html.light .trending-rank {
 }
 .no-scrollbar {
   scrollbar-width: none;
+}
+
+@keyframes skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--skeleton-base);
+}
+
+.skeleton-shimmer::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(110deg, transparent 30%, var(--skeleton-highlight) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.5s linear infinite;
+}
+
+.skeleton-media {
+  background-color: var(--skeleton-media-base);
 }
 
  @keyframes marquee {

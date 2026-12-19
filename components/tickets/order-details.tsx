@@ -21,10 +21,11 @@ import type { Ticket } from '@/lib/types'
 import { DualTicketIcon } from '../icons'
 import { TransferModal } from './transfer-modal'
 import { OrderDetailsSheet, ReceiptLoading, TicketReceipt } from './receipt-flow'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const TicketMap = dynamic(() => import('./ticket-map'), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-[#222]" />,
+  loading: () => <Skeleton className="h-full w-full rounded-none" />,
 })
 
 const HEADER_H = 88
