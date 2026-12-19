@@ -110,7 +110,7 @@ function EventCard({ event, expanded = false }: { event: TMEvent; expanded?: boo
 
   return (
     <article
-      className={`h-[220px] shrink-0 snap-start border border-[var(--home-border)] bg-[var(--home-card)] ${
+      className={`h-[198px] shrink-0 snap-start border border-[var(--home-border)] bg-[var(--home-card)] ${
         expanded ? 'w-full' : 'w-[248px]'
       }`}
     >
@@ -120,7 +120,7 @@ function EventCard({ event, expanded = false }: { event: TMEvent; expanded?: boo
           {event.name}
         </span>
       </button>
-      <div className="flex h-[78px] items-center gap-3 bg-[var(--home-info)] px-3 py-2">
+      <div className="flex h-[56px] items-center gap-3 bg-[var(--home-info)] px-3 py-2">
         {date && (
           <div className="flex shrink-0 flex-col items-start leading-none">
             <span className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[var(--home-muted)]">{date.month}</span>

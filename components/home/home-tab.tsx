@@ -172,7 +172,7 @@ export function HomeTab() {
       </button>
 
       {showSkeleton && query.trim().length < 2 ? (
-        <HomeSkeleton city={location.name} />
+        <HomeSkeleton city={cityLine(location)} />
       ) : (
         <>
           <SearchBar value={query} onChange={setQuery} />

@@ -12,6 +12,7 @@ import { MyTicketsTab } from './tickets/my-tickets-tab'
 import { AccountTab } from './account/account-tab'
 import { ThemeProvider } from '@/lib/theme'
 import { HomeSkeleton } from './home/home-skeleton'
+import { cityLine } from '@/lib/locations'
 
 function ActiveTab() {
   const { tab } = useApp()
@@ -53,7 +54,7 @@ function AppContent() {
   return (
     <div lang={locale} dir={locale.startsWith('ar') ? 'rtl' : 'ltr'} className="relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-tm-black">
       <main className={`relative min-h-0 flex-1 ${immersiveTicketView ? '' : 'pb-[76px]'}`}>
-        {loadingTab === tab && tab === 'home' ? <HomeSkeleton city={location.name} /> : <ActiveTab />}
+        {loadingTab === tab && tab === 'home' ? <HomeSkeleton city={cityLine(location)} showLocation /> : <ActiveTab />}
       </main>
       {!immersiveTicketView && <BottomNav onNavigate={navigateTab} />}
       <LocationSheet />
