@@ -110,27 +110,27 @@ function EventCard({ event, expanded = false }: { event: TMEvent; expanded?: boo
 
   return (
     <article
-      className={`h-[154px] shrink-0 snap-start border border-[var(--home-border)] bg-[var(--home-card)] ${
-        expanded ? 'w-full' : 'w-[196px]'
+      className={`h-[146px] shrink-0 snap-start border border-[var(--home-border)] bg-[var(--home-card)] ${
+        expanded ? 'w-full' : 'w-[188px]'
       }`}
     >
-      <button type="button" onClick={() => open(event)} className="relative block h-[108px] w-full text-left">
+      <button type="button" onClick={() => open(event)} className="relative block h-[100px] w-full text-left">
         <EventImage event={event} className="h-full w-full" />
-        <span className="type-event-title absolute bottom-0 left-0 max-w-[88%] truncate bg-[var(--home-card)] px-2.5 py-1.5 text-[11px] font-semibold leading-[1.2] uppercase text-[var(--home-title)]">
+        <span className="type-event-title absolute bottom-0 left-0 max-w-[88%] truncate bg-[var(--home-card)] px-2.5 py-1 text-[10px] font-medium leading-[1.2] uppercase text-[var(--home-title)]">
           {event.name}
         </span>
       </button>
       <div className="flex h-[46px] items-center gap-2 bg-[var(--home-info)] px-2.5 py-1.5">
         {date && (
           <div className="flex shrink-0 flex-col items-start leading-none">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--home-muted)]">{date.month}</span>
-            <span className="mt-1 text-sm font-semibold leading-[16px] text-[var(--home-title)]">{date.day}</span>
+            <span className="text-[9px] font-medium uppercase tracking-[0.06em] text-[var(--home-muted)]">{date.month}</span>
+            <span className="mt-1 text-xs font-medium leading-[16px] text-[var(--home-title)]">{date.day}</span>
             <span aria-hidden="true" className="mt-1 block h-[3px] w-6" style={{ backgroundColor: dateAccent(event.id) }} />
           </div>
         )}
         <div className="min-w-0 flex-1">
-          {event.dateTime && <p className="truncate text-[11px] leading-4 text-[var(--home-title)]">{weekdayTime(event.dateTime, locale)}</p>}
-          <p className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold leading-4 text-[var(--home-title)]">
+          {event.dateTime && <p className="truncate text-[10px] leading-4 text-[var(--home-title)]">{weekdayTime(event.dateTime, locale)}</p>}
+          <p className="mt-0.5 flex items-center gap-1 text-[10px] font-normal leading-4 text-[var(--home-title)]">
             <LocationPin size={14} className="text-[var(--home-pin)]" />
             <span className="truncate">{event.venue}</span>
           </p>
