@@ -57,7 +57,7 @@ function EventMenu({ event }: { event: TMEvent }) {
               toggleWatchlist(event)
               setOpen(false)
             }}
-            className="w-full rounded-md px-3 py-2.5 text-left text-sm font-bold hover:bg-black/10"
+            className="w-full rounded-md px-3 py-2.5 text-left text-[13px] font-semibold hover:bg-black/10"
           >
             {saved ? t('removeFromWatchlist') : t('addToWatchlist')}
           </button>
@@ -116,21 +116,21 @@ function EventCard({ event, expanded = false }: { event: TMEvent; expanded?: boo
     >
       <button type="button" onClick={() => open(event)} className="relative block h-[108px] w-full text-left">
         <EventImage event={event} className="h-full w-full" />
-        <span className="type-event-title absolute bottom-0 left-0 max-w-[88%] truncate bg-[var(--home-card)] px-2.5 py-1.5 text-xs font-extrabold leading-[1.2] uppercase text-[var(--home-title)]">
+        <span className="type-event-title absolute bottom-0 left-0 max-w-[88%] truncate bg-[var(--home-card)] px-2.5 py-1.5 text-[11px] font-semibold leading-[1.2] uppercase text-[var(--home-title)]">
           {event.name}
         </span>
       </button>
       <div className="flex h-[46px] items-center gap-2 bg-[var(--home-info)] px-2.5 py-1.5">
         {date && (
           <div className="flex shrink-0 flex-col items-start leading-none">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[var(--home-muted)]">{date.month}</span>
-            <span className="mt-1 text-[16px] font-extrabold leading-[16px] text-[var(--home-title)]">{date.day}</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--home-muted)]">{date.month}</span>
+            <span className="mt-1 text-sm font-semibold leading-[16px] text-[var(--home-title)]">{date.day}</span>
             <span aria-hidden="true" className="mt-1 block h-[3px] w-6" style={{ backgroundColor: dateAccent(event.id) }} />
           </div>
         )}
         <div className="min-w-0 flex-1">
-          {event.dateTime && <p className="truncate text-xs leading-4 text-[var(--home-title)]">{weekdayTime(event.dateTime, locale)}</p>}
-          <p className="mt-0.5 flex items-center gap-1 text-xs font-extrabold leading-4 text-[var(--home-title)]">
+          {event.dateTime && <p className="truncate text-[11px] leading-4 text-[var(--home-title)]">{weekdayTime(event.dateTime, locale)}</p>}
+          <p className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold leading-4 text-[var(--home-title)]">
             <LocationPin size={14} className="text-[var(--home-pin)]" />
             <span className="truncate">{event.venue}</span>
           </p>
@@ -175,7 +175,7 @@ export function TrendingRail({ events, expanded }: { events: TMEvent[]; expanded
               <li key={event.id} className="relative flex h-12 min-w-0 items-center">
                 <span
                   aria-label={t('rank', { rank })}
-                  className="trending-rank pointer-events-none absolute left-0 top-1/2 z-10 -translate-y-1/2 text-[27px] leading-none"
+                  className="trending-rank pointer-events-none absolute left-0 top-1/2 z-10 -translate-y-1/2 text-[24px] leading-none"
                 >
                   {String(rank).padStart(2, '0')}
                 </span>
@@ -187,10 +187,10 @@ export function TrendingRail({ events, expanded }: { events: TMEvent[]; expanded
                   >
                     <EventImage event={event} className="h-full w-[54px] shrink-0" />
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="type-event-title truncate text-xs font-extrabold uppercase leading-4 text-[var(--home-title)]">
+                      <span className="type-event-title truncate text-[11px] font-semibold uppercase leading-4 text-[var(--home-title)]">
                         {event.name}
                       </span>
-                      <span className="flex items-center gap-1.5 text-[11px] leading-4 text-[var(--home-muted)]">
+                      <span className="flex items-center gap-1.5 text-[10px] leading-4 text-[var(--home-muted)]">
                         <CategoryIcon event={event} />
                         <span className="truncate">{event.genre || event.segment}</span>
                       </span>
@@ -243,15 +243,15 @@ export function MiniRail({ events, expanded }: { events: TMEvent[]; expanded: bo
           >
             <EventImage event={event} className="h-[92px] w-full object-cover" />
             <span className="flex min-w-0 flex-col gap-0.5 px-2.5 py-1.5">
-              <span className="type-event-title line-clamp-2 min-h-8 text-xs font-bold uppercase leading-4 text-[var(--home-title)]">
+              <span className="type-event-title line-clamp-2 min-h-8 text-[11px] font-semibold uppercase leading-4 text-[var(--home-title)]">
                 {event.name}
               </span>
               {date && event.dateTime && (
-                <span className="text-[11px] leading-[14px] font-medium text-[var(--home-muted)]">
+                <span className="text-[10px] leading-[14px] font-normal text-[var(--home-muted)]">
                   {date.month} {date.day} • {weekdayTime(event.dateTime, locale).split(' • ')[1]}
                 </span>
               )}
-              <span className="truncate text-xs text-[var(--home-muted)]">{event.venue}</span>
+              <span className="truncate text-[11px] text-[var(--home-muted)]">{event.venue}</span>
             </span>
           </button>
         )
@@ -272,12 +272,12 @@ export function RailSection({
   return (
     <section className="mt-7" aria-label={title}>
       <div className="mb-3 flex items-baseline justify-between gap-3 px-4">
-        <h2 className="min-w-0 flex-1 text-sm font-extrabold leading-tight">{title}</h2>
+        <h2 className="min-w-0 flex-1 text-[13px] font-semibold leading-tight">{title}</h2>
         <button
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((e) => !e)}
-          className="shrink-0 whitespace-nowrap text-xs font-normal text-[var(--home-sub)]"
+          className="shrink-0 whitespace-nowrap text-[11px] font-normal text-[var(--home-sub)]"
         >
           {expanded ? t('showLess') : t('viewAll')}
         </button>
