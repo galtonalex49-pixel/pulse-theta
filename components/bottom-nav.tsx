@@ -59,8 +59,8 @@ export function BottomNav({ onNavigate }: { onNavigate: (tab: TabId) => void }) 
             onClick={() => onNavigate(t.id)}
             aria-current={active ? 'page' : undefined}
             aria-label={`${labels[t.id]}${t.id === 'account' && profile.accountBadgeCount > 0 ? `, ${profile.accountBadgeCount} notifications` : ''}`}
-            className={`flex min-w-0 flex-1 basis-0 flex-col items-center justify-center px-1 py-1 text-xs leading-[15px] ${
-              active ? 'font-extrabold text-[var(--home-title)]' : 'font-normal text-[var(--home-muted)]'
+            className={`flex min-w-0 flex-1 basis-0 flex-col items-center justify-center px-1 py-1 text-[11px] leading-[15px] ${
+              active ? 'font-semibold text-[var(--home-title)]' : 'font-normal text-[var(--home-muted)]'
             }`}
           >
             <span className="relative flex size-7 shrink-0 items-center justify-center" aria-hidden="true">

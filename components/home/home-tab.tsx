@@ -167,7 +167,7 @@ export function HomeTab() {
         aria-label={t('currentLocationChange', { location: cityLine(location) })}
       >
         <LocationPin size={20} className="text-[var(--home-pin)]" />
-        <span className="min-w-0 truncate text-lg font-normal leading-6 text-[var(--home-title)]">{cityLine(location)}</span>
+        <span className="min-w-0 truncate text-base font-normal leading-6 text-[var(--home-title)]">{cityLine(location)}</span>
         <ChevronRight size={18} className="shrink-0 text-[var(--home-title)]" aria-hidden="true" />
       </button>
 
@@ -195,7 +195,7 @@ export function HomeTab() {
               {!sections.empty && (
                 <>
                   <section className="mt-8" aria-label={t('forYou')}>
-                    <h2 className="mb-3 px-4 text-lg font-extrabold tracking-[-0.02em]">{t('forYou')}</h2>
+                    <h2 className="mb-3 px-4 text-base font-semibold tracking-[-0.02em]">{t('forYou')}</h2>
                     <ForYouRail events={sections.forYou} />
                   </section>
 
@@ -235,8 +235,8 @@ export function HomeTab() {
           <UserRound size={21} className="text-white" aria-hidden="true" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-sm font-extrabold leading-tight">Sign in</span>
-          <span className="truncate text-xs font-normal leading-tight text-[#3A3A3A]">Keep track of events and set favorites</span>
+          <span className="text-[13px] font-semibold leading-tight">Sign in</span>
+          <span className="truncate text-[11px] font-normal leading-tight text-[#3A3A3A]">Keep track of events and set favorites</span>
         </span>
         <ArrowRight size={22} aria-hidden="true" />
       </button>

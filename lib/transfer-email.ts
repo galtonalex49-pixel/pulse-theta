@@ -61,6 +61,7 @@ export function createTicketMasterTransferEmail({
   dateLine,
   venueLine,
   seatLines,
+  note = '',
   eventUrl,
   bannerImage,
 }: {
@@ -69,6 +70,7 @@ export function createTicketMasterTransferEmail({
   dateLine: string
   venueLine: string
   seatLines: string[]
+  note?: string
   eventUrl: string
   bannerImage: string
 }) {
@@ -76,6 +78,8 @@ export function createTicketMasterTransferEmail({
   const safeEventName = escapeHtml(eventName)
   const safeDateLine = escapeHtml(dateLine)
   const safeVenueLine = escapeHtml(venueLine)
+  const safeNote = escapeHtml(note.trim().slice(0, 500))
+  const noteMarkup = safeNote ? `<tr><td style="padding:16px 20px;border-top:1px solid #E2E5EC;background:#FFFFFF"><p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#333333">Note from ${safeSenderName}</p><p style="margin:0;font-size:14px;line-height:1.5;color:#333333;white-space:pre-wrap">${safeNote}</p></td></tr>` : ''
   const safeEventUrl = escapeHtml(eventUrl)
   const safeBannerImage = escapeHtml(bannerImage)
   const seatMarkup = seatLines
@@ -115,6 +119,7 @@ export function createTicketMasterTransferEmail({
                 <p style="margin:0;font-size:14px;line-height:1.5;color:#666666">${safeVenueLine}</p>
               </td></tr>
               <tr><td style="padding:20px;border-top:1px solid #E2E5EC">${seatMarkup}</td></tr>
+              ${noteMarkup}
               <tr><td style="padding:0">${heroMarkup}</td></tr>
               <tr><td style="padding:20px;background:#FFFFFF;border-top:1px solid #E2E5EC">
                 <a href="${safeEventUrl}" style="display:block;background:#0252CC;color:#FFFFFF;text-decoration:none;text-align:center;font-weight:700;font-size:15px;letter-spacing:.5px;padding:14px 16px;border-radius:4px">ACCEPT TICKETS</a>
@@ -136,9 +141,10 @@ export function createTicketMasterTransferEmail({
 </html>`
 }
 
-export function createTransferEmail({ senderName, recipientName, eventName, eventDate, venue, seats, eventUrl, bannerImage, ticketQuantity }: {
+export function createTransferEmail({ senderName, recipientName, note = '', eventName, eventDate, venue, seats, eventUrl, bannerImage, ticketQuantity }: {
   senderName: string
   recipientName: string
+  note?: string
   eventName: string
   eventDate: string
   venue: string
@@ -155,6 +161,8 @@ export function createTransferEmail({ senderName, recipientName, eventName, even
   const safeSeats = escapeHtml(seats)
   const safeEventUrl = escapeHtml(eventUrl)
   const safeBannerImage = escapeHtml(bannerImage)
+  const safeNote = escapeHtml(note.trim().slice(0, 500))
+  const noteMarkup = safeNote ? `<p style="margin:16px 0 0;padding:14px 16px;border:1px solid #d9dee7;background:#f7f8fb;font-size:11px;line-height:1.7"><strong>Note from ${safeSenderName}</strong><br>${safeNote.replace(/\n/g, '<br>')}</p>` : ''
   const safeTicketQuantity = Math.max(1, ticketQuantity)
   const transferHeading = `${safeSenderName} has transferred you ${safeTicketQuantity} ${safeTicketQuantity === 1 ? 'ticket' : 'tickets'} to ${safeEventName}`
   const bannerMarkup = safeBannerImage
@@ -181,7 +189,7 @@ export function createTransferEmail({ senderName, recipientName, eventName, even
               <td align="center" width="33%"><img src="${COMPLETE_ICON}" width="42" height="42" alt="Complete" style="display:block;margin:0 auto;object-fit:contain" /><div style="padding-top:4px;font-size:11px;color:#667085">Complete</div></td>
             </tr></table>
           </td></tr>
-          <tr><td style="padding:0 32px 28px;text-align:left;font-size:11px;line-height:1.7"><p style="margin:0 0 18px">Hi ${safeRecipientName},</p><p style="margin:0">There are ticket(s) waiting to be accepted in your account. Accepting the ticket(s) will allow you to enter the event easily, using your own phone.</p></td></tr>
+          <tr><td style="padding:0 32px 28px;text-align:left;font-size:11px;line-height:1.7"><p style="margin:0 0 18px">Hi ${safeRecipientName},</p><p style="margin:0">There are ticket(s) waiting to be accepted in your account. Accepting the ticket(s) will allow you to enter the event easily, using your own phone.</p>${noteMarkup}</td></tr>
           <tr><td style="padding:0 48px 28px;text-align:center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border:1px solid #d9dee7;background:#f7f8fb"><tr><td style="padding:0">${bannerMarkup}<div style="padding:26px"><p style="margin:0 0 12px;font-size:11px;line-height:1.6;font-weight:700;color:#182230;overflow-wrap:anywhere;word-wrap:break-word">${safeEventName}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;text-align:left"><tr><td width="28" valign="top" style="width:28px;padding:0 10px 0 0"><img src="${DATE_ICON}" width="18" height="18" alt="" style="display:block;width:18px;height:18px;object-fit:contain" /></td><td style="color:#667085;font-size:11px;line-height:1.7">${safeEventDate}<br>${safeVenue}</td></tr><tr><td colspan="2" height="14" style="height:14px;line-height:14px;font-size:1px">&nbsp;</td></tr><tr><td width="28" valign="top" style="width:28px;padding:0 10px 0 0"><img src="${SECTION_ICON}" width="18" height="18" alt="" style="display:block;width:18px;height:18px;object-fit:contain" /></td><td style="color:#182230;font-weight:700;font-size:11px;line-height:1.6">${safeSeats}<br><span style="font-weight:400;color:#667085">Transfer Pending</span></td></tr></table><a href="${safeEventUrl}" style="display:block;margin:24px auto 0;max-width:300px;background:#1257d6;color:#fff;text-align:center;text-decoration:none;padding:12px;font-weight:700;font-size:11px;letter-spacing:.3px">ACCEPT TICKETS</a><p style="margin:20px 0 0;color:#667085;font-size:11px;line-height:1.7">By clicking &quot;ACCEPT TICKETS&quot;, you agree to the applicable event terms.</p></div></td></tr></table></td></tr>
           <tr><td style="padding:0 48px 28px;text-align:center;color:#667085;font-size:11px;line-height:1.7">If the tickets were obtained fraudulently by the person transferring them, they may be canceled at any time and removed from your account.<br><br><strong style="color:#182230">This email is NOT your ticket.</strong></td></tr>
           ${TICKETMASTER_FOOTER}

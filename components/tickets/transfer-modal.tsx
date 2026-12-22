@@ -43,7 +43,7 @@ function SheetFrame({
   tall?: boolean
 }) {
   return (
-    <div className="absolute inset-0 z-50 mx-auto w-full max-w-[430px]" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="transfer-mode absolute inset-0 z-50 mx-auto w-full max-w-[430px]" role="dialog" aria-modal="true" aria-label={title}>
       <button
         type="button"
         aria-label={closeLabel}
@@ -88,7 +88,7 @@ function TextField({
   const id = `transfer-${label.replace(/\W/g, '').toLowerCase()}`
   return (
     <div className="mb-7">
-      <label htmlFor={id} className="mb-3 block text-[18px]">
+      <label htmlFor={id} className="mb-2 block text-[15px]">
         {label}*
       </label>
       <input
@@ -113,6 +113,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
   const [email, setEmail] = useState('')
+  const [note, setNote] = useState('')
   const [contactsNote, setContactsNote] = useState('')
   const [sendError, setSendError] = useState('')
   const [sending, setSending] = useState(false)
@@ -178,6 +179,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
           senderName,
           eventName,
           recipientName,
+          note: note.trim(),
           eventDate: dateBadge(ticket.dateTime, locale),
           venue: ticket.venue,
           venueLine: [ticket.venue, ticket.venueCity, ticket.venueState].filter(Boolean).join(', '),
@@ -205,12 +207,12 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
     onClose()
   }
 
-  const formValid = first.trim() !== '' && last.trim() !== '' && /^\S+@\S+\.\S+$/.test(email.trim())
+  const formValid = first.trim() !== '' && last.trim() !== '' && /^\S+@\S+\.\S+$/.test(email.trim()) && note.trim() !== ''
 
   if (step === 'loading') {
     return (
       <div
-        className="absolute inset-0 z-50 flex flex-col bg-[#f7f8fc] text-[#222]"
+        className="transfer-mode absolute inset-0 z-50 flex flex-col bg-[#f7f8fc] text-[#222]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="transfer-loading-title"
@@ -242,7 +244,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
 
   if (step === 'auth') {
     return (
-      <div className="transfer-auth-screen absolute inset-x-0 bottom-0 z-50 mx-auto flex h-[92%] max-w-[430px] flex-col overflow-hidden rounded-t-[28px] bg-white" role="dialog" aria-modal="true" aria-label={t('authentication')}>
+      <div className="transfer-mode transfer-auth-screen absolute inset-x-0 bottom-0 z-50 mx-auto flex h-[92%] max-w-[430px] flex-col overflow-hidden rounded-t-[28px] bg-white" role="dialog" aria-modal="true" aria-label={t('authentication')}>
         <div className="relative h-[20%] min-h-[150px] shrink-0 overflow-hidden bg-black">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ticket.posterUrl} alt="" className="h-full w-full object-cover object-top opacity-50" />
@@ -444,10 +446,10 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
       }
     >
       <div className="px-5 pt-8">
-        <h3 className="text-[26px]">
+        <h3 className="text-[22px]">
           {t(n === 1 ? 'ticketSelected' : 'ticketsSelected', { count: n })}
         </h3>
-        <div className="mb-8 mt-4 space-y-1 text-[18px]">
+        <div className="mb-6 mt-3 space-y-1 text-[16px]">
           {selectedGroups.map((g) => (
             <p key={g.key}>
               {t('section')} <b className="font-extrabold">{g.section}</b>, {t('row')} <b className="font-extrabold">{g.row}</b>, {t('seat')}{g.seats.length === 1 ? '' : 's'}{' '}
@@ -458,6 +460,21 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
         <TextField label={t('firstName')} value={first} onChange={setFirst} placeholder={t('enterFirstName')} autoComplete="given-name" />
         <TextField label={t('lastName')} value={last} onChange={setLast} placeholder={t('enterLastName')} autoComplete="family-name" />
         <TextField label={t('email')} type="email" value={email} onChange={setEmail} placeholder={t('enterEmailAddress')} autoComplete="email" />
+        <div className="mb-6">
+          <label htmlFor="transfer-note" className="mb-2 block text-[15px]">Note<span aria-hidden="true">*</span></label>
+          <textarea
+            id="transfer-note"
+            required
+            aria-required="true"
+            value={note}
+            onChange={(event) => setNote(event.target.value.slice(0, 500))}
+            maxLength={500}
+            rows={3}
+            placeholder="Add a note for the recipient"
+            className="w-full resize-y rounded-[4px] border-2 border-[#d4d4d4] bg-white px-3 py-2 text-[13px] leading-5 text-[#222] outline-none placeholder:text-[#9a9a9a] focus:border-tm-blue"
+          />
+          <p className="mt-1 text-right text-xs text-[#777]">{note.length}/500</p>
+        </div>
         {sendError && <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{sendError}</p>}
       </div>
     </SheetFrame>

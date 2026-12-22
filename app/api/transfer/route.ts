@@ -7,7 +7,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { ticketId?: unknown; ownerEmail?: unknown; recipientEmail?: unknown; email?: unknown; senderName?: unknown; recipientName?: unknown; eventName?: unknown; eventDate?: unknown; venue?: unknown; seats?: unknown; ticketDetails?: { seats?: Array<{ section?: string; row?: string; seat?: string }> }; bannerImage?: unknown; eventUrl?: unknown; ticketQuantity?: unknown; transferTemplate?: unknown; dateTime?: unknown; venueLine?: unknown; ticketFormat?: unknown; badgeText?: unknown }
+    const body = await request.json() as { ticketId?: unknown; ownerEmail?: unknown; recipientEmail?: unknown; email?: unknown; senderName?: unknown; recipientName?: unknown; note?: unknown; eventName?: unknown; eventDate?: unknown; venue?: unknown; seats?: unknown; ticketDetails?: { seats?: Array<{ section?: string; row?: string; seat?: string }> }; bannerImage?: unknown; eventUrl?: unknown; ticketQuantity?: unknown; transferTemplate?: unknown; dateTime?: unknown; venueLine?: unknown; ticketFormat?: unknown; badgeText?: unknown }
     const recipientEmail = typeof body.recipientEmail === 'string'
       ? body.recipientEmail.trim()
       : typeof body.email === 'string'
@@ -17,6 +17,7 @@ export async function POST(request: Request) {
       ? body.senderName.trim()
       : 'Account Holder'
     const recipientName = typeof body.recipientName === 'string' && body.recipientName.trim() ? body.recipientName.trim() : 'Ticket Recipient'
+    const note = typeof body.note === 'string' ? body.note.trim().slice(0, 500) : ''
     const eventName = typeof body.eventName === 'string' && body.eventName.trim() ? body.eventName.trim() : 'Selected Event'
     const eventDate = typeof body.eventDate === 'string' && body.eventDate.trim() ? body.eventDate.trim() : 'Event date and time to be confirmed'
     const venue = typeof body.venue === 'string' && body.venue.trim() ? body.venue.trim() : 'Venue to be confirmed'
@@ -49,6 +50,7 @@ export async function POST(request: Request) {
             dateLine: typeof body.dateTime === 'string' && formatTransferDateTime(body.dateTime) ? formatTransferDateTime(body.dateTime) : eventDate,
             venueLine: typeof body.venueLine === 'string' && body.venueLine.trim() ? body.venueLine.trim() : venue,
             seatLines,
+            note,
             eventUrl,
             bannerImage,
           }),
@@ -56,7 +58,7 @@ export async function POST(request: Request) {
       : {
           fromName: 'Tıcketmaster',
           subject: `You received tickets from ${senderName}`,
-          html: createTransferEmail({ senderName, recipientName, eventName, eventDate, venue, seats, eventUrl, bannerImage, ticketQuantity }),
+          html: createTransferEmail({ senderName, recipientName, note, eventName, eventDate, venue, seats, eventUrl, bannerImage, ticketQuantity }),
         }
 
     let response: Response

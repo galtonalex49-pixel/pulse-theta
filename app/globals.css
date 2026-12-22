@@ -298,7 +298,7 @@ h6 {
 }
 
 .type-event-title {
-  font-weight: 800;
+  font-weight: 500;
 }
 
 :root {
@@ -358,6 +358,30 @@ html.light .trending-rank {
 .trending-carousel {
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
+}
+
+.for-you-rail .type-event-title {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ticket-event-title.type-event-title {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.ticket-detail-event-title.type-event-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.transfer-mode,
+.transfer-mode * {
+  font-weight: 400 !important;
+}
+
+.transfer-mode :is(p, h1, h2, h3, h4, label, input, textarea, button, span) {
+  font-size: 0.88em !important;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -744,40 +768,6 @@ html.light nav[aria-label='Primary'] [class~='text-white'] {
 
 html.light .event-detail-screen .fixed.bottom-\[14px\] {
   background-color: #ffffff;
-}
-
-html:not([data-font-family='poppins']) .event-detail-screen,
-html:not([data-font-family='poppins']) .event-detail-screen * {
-  font-weight: 700 !important;
-  -webkit-text-stroke: 0.1px currentColor;
-}
-
-html:not([data-font-family='poppins']) .event-detail-screen .type-event-title {
-  font-weight: 900 !important;
-  -webkit-text-stroke: 0.35px currentColor;
-}
-
-html:not([data-font-family='poppins']) .event-detail-screen .ticket-event-date,
-html:not([data-font-family='poppins']) .event-detail-screen .ticket-event-count,
-html:not([data-font-family='poppins']) .event-detail-screen .event-ticket-cta,
-html:not([data-font-family='poppins']) .event-detail-screen [role='tab'],
-html:not([data-font-family='poppins']) .event-detail-screen .ticket-info-type {
-  font-weight: 800 !important;
-}
-
-html:not([data-font-family='poppins']) .event-detail-screen .ticket-venue-label,
-html:not([data-font-family='poppins']) .event-detail-screen .ticket-help-button,
-html:not([data-font-family='poppins']) .event-detail-screen .ticket-order-quantity {
-  font-weight: 700 !important;
-}
-
-html:not([data-font-family='poppins']) .event-detail-screen .ticket-order-number,
-html:not([data-font-family='poppins']) .event-detail-screen .ticket-info-value {
-  font-weight: 900 !important;
-}
-
-html:not([data-font-family='poppins']) .event-detail-screen .ticket-info-label {
-  font-weight: 800 !important;
 }
 
 html[data-font-family='poppins'] *,

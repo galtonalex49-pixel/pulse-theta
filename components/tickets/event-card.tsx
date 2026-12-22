@@ -29,7 +29,7 @@ export function EventCard({ ticket, onView, compact = false, past = false }: Eve
         </span>
       </div>
       <div className="px-4 pb-3 pt-3">
-        <h2 className="type-event-title line-clamp-2 break-words text-[22px] font-extrabold uppercase leading-[1.2]">
+        <h2 className="ticket-event-title type-event-title line-clamp-2 break-words text-[24px] font-extrabold uppercase leading-[1.2]">
           {ticket.artist}
         </h2>
         <div className="my-3 h-px w-full shrink-0 bg-[#37373b]" />
