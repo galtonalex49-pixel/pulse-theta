@@ -370,7 +370,7 @@ html.light .trending-rank {
 }
 
 .transfer-mode :is(p, h1, h2, h3, h4, label, input, textarea, button, span) {
-  font-size: max(12px, 0.88em) !important;
+  font-size: 0.88em !important;
 }
 
 .no-scrollbar::-webkit-scrollbar {
