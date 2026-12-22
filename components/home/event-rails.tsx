@@ -116,7 +116,7 @@ function EventCard({ event, expanded = false }: { event: TMEvent; expanded?: boo
     >
       <button type="button" onClick={() => open(event)} className="relative block h-[100px] w-full text-left">
         <EventImage event={event} className="h-full w-full" />
-        <span className="type-event-title absolute bottom-0 left-1/2 max-w-[calc(100%-1rem)] -translate-x-1/2 truncate bg-[var(--home-card)] px-3 py-1 text-center text-[12px] font-bold leading-[1.2] uppercase text-[var(--home-title)]">
+        <span className="type-event-title absolute bottom-0 left-1/2 max-w-[calc(100%-1rem)] -translate-x-1/2 truncate bg-[var(--home-card)] px-3 py-1 text-center text-[14px] font-extrabold leading-[1.2] uppercase text-[var(--home-title)]">
           {event.name}
         </span>
       </button>

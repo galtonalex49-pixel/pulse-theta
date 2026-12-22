@@ -361,7 +361,13 @@ html.light .trending-rank {
 }
 
 .for-you-rail .type-event-title {
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ticket-event-title.type-event-title {
+  font-size: 24px;
+  font-weight: 800;
 }
 
 .transfer-mode,
