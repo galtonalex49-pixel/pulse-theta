@@ -281,7 +281,7 @@ export function OrderDetails({ ticket }: { ticket: Ticket }) {
         </div>
 
         <section className="ticket-event-panel w-full rounded-none bg-[#1C1C1E] px-4 pb-5 pt-2 text-white" aria-label={t('myTickets')}>
-          <h1 className="type-event-title line-clamp-2 break-words text-base font-semibold uppercase leading-tight tracking-tight text-white">
+          <h1 className="ticket-detail-event-title type-event-title line-clamp-2 break-words text-xl font-extrabold uppercase leading-tight tracking-tight text-white">
             {ticket.artist}
           </h1>
           <div className="mt-2 flex items-center justify-between gap-3">

@@ -370,6 +370,11 @@ html.light .trending-rank {
   font-weight: 800;
 }
 
+.ticket-detail-event-title.type-event-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
 .transfer-mode,
 .transfer-mode * {
   font-weight: 400 !important;
