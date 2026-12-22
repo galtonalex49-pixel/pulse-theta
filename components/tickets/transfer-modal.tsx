@@ -43,7 +43,7 @@ function SheetFrame({
   tall?: boolean
 }) {
   return (
-    <div className="absolute inset-0 z-50 mx-auto w-full max-w-[430px]" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="transfer-mode absolute inset-0 z-50 mx-auto w-full max-w-[430px]" role="dialog" aria-modal="true" aria-label={title}>
       <button
         type="button"
         aria-label={closeLabel}
@@ -212,7 +212,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
   if (step === 'loading') {
     return (
       <div
-        className="absolute inset-0 z-50 flex flex-col bg-[#f7f8fc] text-[#222]"
+        className="transfer-mode absolute inset-0 z-50 flex flex-col bg-[#f7f8fc] text-[#222]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="transfer-loading-title"
@@ -244,7 +244,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
 
   if (step === 'auth') {
     return (
-      <div className="transfer-auth-screen absolute inset-x-0 bottom-0 z-50 mx-auto flex h-[92%] max-w-[430px] flex-col overflow-hidden rounded-t-[28px] bg-white" role="dialog" aria-modal="true" aria-label={t('authentication')}>
+      <div className="transfer-mode transfer-auth-screen absolute inset-x-0 bottom-0 z-50 mx-auto flex h-[92%] max-w-[430px] flex-col overflow-hidden rounded-t-[28px] bg-white" role="dialog" aria-modal="true" aria-label={t('authentication')}>
         <div className="relative h-[20%] min-h-[150px] shrink-0 overflow-hidden bg-black">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ticket.posterUrl} alt="" className="h-full w-full object-cover object-top opacity-50" />

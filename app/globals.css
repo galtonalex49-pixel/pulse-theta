@@ -360,6 +360,19 @@ html.light .trending-rank {
   -webkit-overflow-scrolling: touch;
 }
 
+.for-you-rail .type-event-title {
+  font-weight: 700;
+}
+
+.transfer-mode,
+.transfer-mode * {
+  font-weight: 400 !important;
+}
+
+.transfer-mode :is(p, h1, h2, h3, h4, label, input, textarea, button, span) {
+  font-size: max(12px, 0.88em) !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
