@@ -58,7 +58,7 @@ function SheetFrame({
         <div className="flex shrink-0 justify-center pt-3">
           <span className="h-1.5 w-[84px] rounded-full bg-[#c9c9c9]" />
         </div>
-        <h2 className="shrink-0 border-b border-[#e3e3e3] pb-5 pt-5 text-center text-[21px] font-medium uppercase">
+        <h2 className="shrink-0 border-b border-[#e3e3e3] pb-4 pt-4 text-center text-[18px] font-medium uppercase">
           {title}
         </h2>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
@@ -87,8 +87,8 @@ function TextField({
 }) {
   const id = `transfer-${label.replace(/\W/g, '').toLowerCase()}`
   return (
-    <div className="mb-7">
-      <label htmlFor={id} className="mb-2 block text-[15px]">
+    <div className="mb-5">
+      <label htmlFor={id} className="mb-2 block text-[16px]">
         {label}*
       </label>
       <input
@@ -113,7 +113,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
   const [email, setEmail] = useState('')
-  const [note, setNote] = useState('')
+  const [transferNote, setTransferNote] = useState('')
   const [contactsNote, setContactsNote] = useState('')
   const [sendError, setSendError] = useState('')
   const [sending, setSending] = useState(false)
@@ -179,7 +179,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
           senderName,
           eventName,
           recipientName,
-          note: note.trim(),
+          note: transferNote.trim(),
           eventDate: dateBadge(ticket.dateTime, locale),
           venue: ticket.venue,
           venueLine: [ticket.venue, ticket.venueCity, ticket.venueState].filter(Boolean).join(', '),
@@ -207,7 +207,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
     onClose()
   }
 
-  const formValid = first.trim() !== '' && last.trim() !== '' && /^\S+@\S+\.\S+$/.test(email.trim()) && note.trim() !== ''
+  const formValid = first.trim() !== '' && last.trim() !== '' && /^\S+@\S+\.\S+$/.test(email.trim()) && transferNote.trim() !== '' && transferNote.trim().length <= 500
 
   if (step === 'loading') {
     return (
@@ -302,15 +302,15 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
         onClose={onClose}
         footer={
           <div className="flex items-center justify-between">
-            <span className="text-[21px]">{t('selectedCount', { count: n })}</span>
+            <span className="text-[18px]">{t('selectedCount', { count: n })}</span>
             <button
               type="button"
               disabled={n < 1}
               onClick={() => setStep('method')}
-              className="flex items-center gap-3 text-[21px] font-medium uppercase text-tm-blue disabled:text-[#a5a5a5]"
+              className="flex items-center gap-2 text-[18px] font-medium uppercase text-tm-blue disabled:text-[#a5a5a5]"
             >
               {t('transferTo')}
-              <ChevronRight size={26} aria-hidden="true" />
+              <ChevronRight size={22} aria-hidden="true" />
             </button>
           </div>
         }
@@ -322,16 +322,16 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
         ) : (
           groups.map((g) => (
             <section key={g.key} className="mx-5 border-b border-[#e3e3e3] pb-8">
-              <div className="flex items-center justify-between py-8">
-                <p className="min-w-0 truncate text-[21px]">
+              <div className="flex items-center justify-between py-5">
+                <p className="min-w-0 truncate text-[18px]">
 {t('section')} <b className="font-extrabold">{g.section}</b>, {t('row')} <b className="font-extrabold">{g.row}</b>
                 </p>
-                <p className="flex shrink-0 items-center gap-4 text-[21px]">
-                  <FileText size={22} className="text-[#888]" aria-hidden="true" />
+                <p className="flex shrink-0 items-center gap-2 text-[18px]">
+                  <FileText size={18} className="text-[#888]" aria-hidden="true" />
                   {g.seats.length} <b className="font-extrabold">{g.seats.length === 1 ? t('ticketUpper') : t('ticketsUpper')}</b>
                 </p>
               </div>
-              <ul className="flex flex-wrap gap-4">
+              <ul className="flex flex-wrap gap-3">
                 {g.seats.map((seat) => {
                   const checked = selected.has(seat.id)
                   return (
@@ -341,20 +341,20 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
                         role="checkbox"
                         aria-checked={checked}
                         onClick={() => toggle(seat.id)}
-                        className={`flex w-[100px] flex-col overflow-hidden rounded-lg bg-white shadow-[0_4px_14px_rgba(0,0,0,0.14)] ${
+                        className={`flex w-[84px] flex-col overflow-hidden rounded-lg bg-white shadow-[0_4px_14px_rgba(0,0,0,0.14)] ${
                           checked ? 'outline outline-2 -outline-offset-2 outline-tm-blue' : ''
                         }`}
                       >
-                        <span className="bg-tm-blue px-1 py-3 text-center text-[20px] font-medium uppercase text-white">
+                        <span className="bg-tm-blue px-1 py-2.5 text-center text-[16px] font-medium uppercase text-white">
                           {t('seat')} {seat.seat}
                         </span>
-                        <span className="flex h-[88px] items-center justify-center">
+                        <span className="flex h-[72px] items-center justify-center">
                           {checked ? (
-                            <span className="flex size-[40px] items-center justify-center rounded-full bg-tm-blue">
-                              <Check size={24} strokeWidth={3} className="text-white" aria-hidden="true" />
+                            <span className="flex size-[32px] items-center justify-center rounded-full bg-tm-blue">
+                              <Check size={20} strokeWidth={3} className="text-white" aria-hidden="true" />
                             </span>
                           ) : (
-                            <span className="size-[40px] rounded-full border-2 border-[#8a8a8a]" />
+                            <span className="size-[32px] rounded-full border-2 border-[#8a8a8a]" />
                           )}
                         </span>
                       </button>
@@ -380,9 +380,9 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
           <button
             type="button"
             onClick={() => setStep('select')}
-            className="flex items-center gap-4 text-[21px] font-medium text-tm-blue"
+            className="flex items-center gap-3 text-[18px] font-medium text-tm-blue"
           >
-            <ChevronLeft size={26} aria-hidden="true" />
+            <ChevronLeft size={22} aria-hidden="true" />
             {t('back')}
           </button>
         }
@@ -391,7 +391,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
           <button
             type="button"
             onClick={pickContact}
-            className="flex h-[64px] w-full items-center justify-center gap-5 rounded-md border-2 border-[#333] text-[21px] font-medium"
+            className="flex h-[56px] w-full items-center justify-center gap-4 rounded-md border-2 border-[#333] text-[18px] font-medium"
           >
             {t('selectFromContacts')}
             <Contact size={34} strokeWidth={1.4} aria-hidden="true" />
@@ -400,7 +400,7 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
           <button
             type="button"
             onClick={() => setStep('details')}
-            className="mt-6 flex h-[64px] w-full items-center justify-center gap-5 rounded-md border-2 border-[#333] text-[21px] font-medium"
+            className="mt-5 flex h-[56px] w-full items-center justify-center gap-4 rounded-md border-2 border-[#333] text-[18px] font-medium"
           >
             {t('enterEmailOrMobile')}
             <Plus size={34} strokeWidth={1.4} className="rounded-full border-2 border-[#333] p-1" aria-hidden="true" />
@@ -429,9 +429,9 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
           <button
             type="button"
             onClick={() => setStep('method')}
-            className="flex items-center gap-4 text-[21px] font-medium text-tm-blue"
+            className="flex items-center gap-3 text-[18px] font-medium text-tm-blue"
           >
-            <ChevronLeft size={26} aria-hidden="true" />
+            <ChevronLeft size={22} aria-hidden="true" />
             {t('back')}
           </button>
           <button
@@ -460,20 +460,20 @@ export function TransferModal({ ticket, onClose }: { ticket: Ticket; onClose: ()
         <TextField label={t('firstName')} value={first} onChange={setFirst} placeholder={t('enterFirstName')} autoComplete="given-name" />
         <TextField label={t('lastName')} value={last} onChange={setLast} placeholder={t('enterLastName')} autoComplete="family-name" />
         <TextField label={t('email')} type="email" value={email} onChange={setEmail} placeholder={t('enterEmailAddress')} autoComplete="email" />
-        <div className="mb-6">
-          <label htmlFor="transfer-note" className="mb-2 block text-[15px]">Note<span aria-hidden="true">*</span></label>
+        <div className="mb-5">
+          <label htmlFor="transfer-note" className="mb-2 block text-[15px]">{t('note')}*</label>
           <textarea
             id="transfer-note"
+            value={transferNote}
+            onChange={(event) => setTransferNote(event.target.value.slice(0, 500))}
+            maxLength={500}
             required
             aria-required="true"
-            value={note}
-            onChange={(event) => setNote(event.target.value.slice(0, 500))}
-            maxLength={500}
             rows={3}
-            placeholder="Add a note for the recipient"
+            placeholder={t('enterTransferNote')}
             className="w-full resize-y rounded-[4px] border-2 border-[#d4d4d4] bg-white px-3 py-2 text-[13px] leading-5 text-[#222] outline-none placeholder:text-[#9a9a9a] focus:border-tm-blue"
           />
-          <p className="mt-1 text-right text-xs text-[#777]">{note.length}/500</p>
+          <p className="mt-1 text-right text-xs text-[#777]">{transferNote.length}/500</p>
         </div>
         {sendError && <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{sendError}</p>}
       </div>
