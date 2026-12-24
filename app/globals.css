@@ -634,6 +634,11 @@ html.light [class~='bg-[#d4202f]'] [class*='text-white'] {
   color: #ffffff;
 }
 
+html.light .safetix-barcode-warning,
+html.light .safetix-barcode-warning [class*='text-white'] {
+  color: #ffffff;
+}
+
 html.light .event-detail-screen {
   background-color: #ffffff;
   color: #17171a;
