@@ -102,7 +102,7 @@ function SeatSlide({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][num
             {(ticket.ticketFormat ?? 'reserved') === 'general_admission' && (
               <div className="min-w-0 text-right">
                 <dt className="sr-only">Admission type</dt>
-                <dd className="truncate whitespace-nowrap text-[13px] font-extrabold uppercase leading-5 tracking-wide">GENERAL ADMISSION</dd>
+                <dd className="break-words whitespace-normal text-[13px] font-extrabold uppercase leading-5 tracking-wide text-white">GENERAL ADMISSION</dd>
               </div>
             )}
             {(ticket.ticketFormat ?? 'reserved') === 'reserved' && (

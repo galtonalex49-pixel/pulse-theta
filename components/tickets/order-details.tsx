@@ -92,7 +92,7 @@ function SeatCard({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][numb
             <p className="ticket-info-label text-[11px] font-medium uppercase leading-4 tracking-wide text-[#D1D1D1]">{t('section')}</p>
             <p className="ticket-info-value mt-1 break-words text-sm font-semibold uppercase leading-5 text-[#D1D1D1]">{seat.section}</p>
           </div>
-          <p className="ticket-info-value min-w-0 truncate whitespace-nowrap text-right text-xs font-medium uppercase leading-5 tracking-wide text-[#D1D1D1]">GENERAL ADMISSION</p>
+          <p className="ticket-info-value min-w-0 break-words whitespace-normal text-right text-xs font-medium uppercase leading-5 tracking-wide text-white">GENERAL ADMISSION</p>
         </div>
       ) : (
         <div className="ticket-info-seats grid grid-cols-3 bg-[#222222] px-4 py-5">
