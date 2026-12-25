@@ -66,7 +66,7 @@ function SeatSlide({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][num
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className="relative">
           <img src={ticket.posterUrl} alt="" className="h-[220px] w-full object-cover object-top" />
-          <div className="absolute inset-x-3 top-5 rounded-xl bg-[#1c1c1c]/95 px-3 py-3 shadow-xl">
+          <div className="safetix-barcode-warning absolute inset-x-3 top-5 rounded-xl bg-[#1c1c1c]/95 px-3 py-3 text-white shadow-xl">
             <div className="flex items-center justify-between gap-3">
               <p className="min-w-0 flex-1 text-center text-[14px] font-semibold leading-5">{t('screenshotsWarning')}</p>
               <button type="button" aria-label={t('refreshBarcode')} onClick={() => setRefreshes((r) => r + 1)} className="shrink-0 text-white">
@@ -102,7 +102,7 @@ function SeatSlide({ ticket, seat }: { ticket: Ticket; seat: Ticket['seats'][num
             {(ticket.ticketFormat ?? 'reserved') === 'general_admission' && (
               <div className="min-w-0 text-right">
                 <dt className="sr-only">Admission type</dt>
-                <dd className="truncate whitespace-nowrap text-[13px] font-extrabold uppercase leading-5 tracking-wide">GENERAL ADMISSION</dd>
+                <dd className="break-words whitespace-normal text-[13px] font-extrabold uppercase leading-5 tracking-wide text-white">GENERAL ADMISSION</dd>
               </div>
             )}
             {(ticket.ticketFormat ?? 'reserved') === 'reserved' && (

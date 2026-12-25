@@ -18,10 +18,12 @@ const SAMPLE_EMAIL_HTML: Record<TransferTemplate, string> = {
     eventUrl: SAMPLE_EVENT_URL,
     bannerImage: '',
     ticketQuantity: 1,
+    note: 'Looking forward to the show!',
   }),
   b: createTicketMasterTransferEmail({
     senderName: 'Alex Morgan',
     eventName: SAMPLE_EVENT_NAME,
+    note: 'Looking forward to the show!',
     dateLine: SAMPLE_DATE_LINE,
     venueLine: SAMPLE_VENUE_LINE,
     seatLines: [SAMPLE_SEAT_LINE],

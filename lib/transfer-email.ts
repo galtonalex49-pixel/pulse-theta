@@ -58,19 +58,19 @@ const TICKETMASTER_FOOTER = `
 export function createTicketMasterTransferEmail({
   senderName,
   eventName,
+  note = '',
   dateLine,
   venueLine,
   seatLines,
-  note = '',
   eventUrl,
   bannerImage,
 }: {
   senderName: string
   eventName: string
+  note?: string
   dateLine: string
   venueLine: string
   seatLines: string[]
-  note?: string
   eventUrl: string
   bannerImage: string
 }) {

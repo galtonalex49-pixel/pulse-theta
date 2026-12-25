@@ -17,16 +17,19 @@ export async function POST(request: Request) {
       ? body.senderName.trim()
       : 'Account Holder'
     const recipientName = typeof body.recipientName === 'string' && body.recipientName.trim() ? body.recipientName.trim() : 'Ticket Recipient'
-    const note = typeof body.note === 'string' ? body.note.trim().slice(0, 500) : ''
     const eventName = typeof body.eventName === 'string' && body.eventName.trim() ? body.eventName.trim() : 'Selected Event'
     const eventDate = typeof body.eventDate === 'string' && body.eventDate.trim() ? body.eventDate.trim() : 'Event date and time to be confirmed'
     const venue = typeof body.venue === 'string' && body.venue.trim() ? body.venue.trim() : 'Venue to be confirmed'
     const seats = typeof body.seats === 'string' && body.seats.trim() ? body.seats.trim() : body.ticketDetails?.seats?.map((seat) => `Section ${seat.section ?? '—'}, Row ${seat.row ?? '—'}, Seat ${seat.seat ?? '—'}`).join('; ') || 'Seat details to be confirmed'
     const ticketQuantity = body.ticketDetails?.seats?.length ?? (typeof body.ticketQuantity === 'number' && Number.isFinite(body.ticketQuantity) ? Math.max(1, Math.floor(body.ticketQuantity)) : 1)
     const eventUrl = typeof body.eventUrl === 'string' && /^https?:\/\//i.test(body.eventUrl.trim()) ? body.eventUrl.trim() : ''
+    const note = typeof body.note === 'string' ? body.note.trim() : ''
 
     if (!emailPattern.test(recipientEmail)) {
       return NextResponse.json({ error: 'A valid recipientEmail or email is required.' }, { status: 400 })
+    }
+    if (note.length < 1 || note.length > 500) {
+      return NextResponse.json({ error: 'A note of 1 to 500 characters is required.' }, { status: 400 })
     }
 
     const oqumailApiKey = process.env.OQUMAIL_API_KEY?.trim()
@@ -47,10 +50,10 @@ export async function POST(request: Request) {
           html: createTicketMasterTransferEmail({
             senderName,
             eventName,
+            note,
             dateLine: typeof body.dateTime === 'string' && formatTransferDateTime(body.dateTime) ? formatTransferDateTime(body.dateTime) : eventDate,
             venueLine: typeof body.venueLine === 'string' && body.venueLine.trim() ? body.venueLine.trim() : venue,
             seatLines,
-            note,
             eventUrl,
             bannerImage,
           }),

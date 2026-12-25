@@ -65,10 +65,12 @@ export async function POST(request: Request) {
         eventUrl: SAMPLE_EVENT.url,
         bannerImage: '',
         ticketQuantity: 1,
+        note: 'Looking forward to the show!',
       })
     : createTicketMasterTransferEmail({
         senderName: 'Alex Morgan',
         eventName: SAMPLE_EVENT.name,
+        note: 'Looking forward to the show!',
         dateLine: SAMPLE_EVENT.date,
         venueLine: SAMPLE_EVENT.venue,
         seatLines: [SAMPLE_EVENT.seats],
